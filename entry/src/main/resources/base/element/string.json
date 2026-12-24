@@ -1,0 +1,1608 @@
+{
+  "string": [
+    {
+      "name": "missing_tracks",
+      "value": "未匹配歌曲"
+    },
+    {
+      "name": "transport_fade",
+      "value": "播放/暂停淡入淡出"
+    },
+    {
+      "name": "transport_hint",
+      "value": "恢复播放时渐入，暂停时渐出"
+    },
+    {
+      "name": "fade_seconds",
+      "value": "%1$d 秒"
+    },
+    {
+      "name": "fading_now",
+      "value": "淡入淡出"
+    },
+    {
+      "name": "hand_title",
+      "value": "智感握姿"
+    },
+    {
+      "name": "hand_hint",
+      "value": "支持的设备可根据握持手调整索引和折叠导航的位置"
+    },
+    {
+      "name": "rotation_title",
+      "value": "界面旋转"
+    },
+    {
+      "name": "rotation_system",
+      "value": "跟随系统"
+    },
+    {
+      "name": "rotation_auto",
+      "value": "自动旋转"
+    },
+    {
+      "name": "rotation_landscape",
+      "value": "横屏"
+    },
+    {
+      "name": "rotation_portrait",
+      "value": "竖屏"
+    },
+    {
+      "name": "rotation_error",
+      "value": "当前窗口无法更改方向"
+    },
+    {
+      "name": "invalid_backup",
+      "value": "无法读取此备份，请选择兼容的星光乐音数据库文件。"
+    },
+    {
+      "name": "backup_working",
+      "value": "正在处理备份文件…"
+    },
+    {
+      "name": "backup_failed",
+      "value": "操作失败，请检查文件和可用空间。"
+    },
+    {
+      "name": "playlist_too_large",
+      "value": "请选择不超过 16 MiB 的 M3U8 文件"
+    },
+    {
+      "name": "import_playlist",
+      "value": "导入歌单"
+    },
+    {
+      "name": "playlist_loaded",
+      "value": "已导入 %1$d 首，未匹配 %2$d 首"
+    },
+    {
+      "name": "playlist_unmatched",
+      "value": "未匹配到曲库歌曲，请先导入对应音频"
+    },
+    {
+      "name": "playlist_invalid",
+      "value": "无法导入，请选择星光乐音导出的 M3U8 文件"
+    },
+    {
+      "name": "choose_artist",
+      "value": "选择艺人"
+    },
+    {
+      "name": "about_surprise",
+      "value": "诸君听我颂，共举爱之杯！"
+    },
+    {
+      "name": "reverse_list",
+      "value": "一键逆序"
+    },
+    {
+      "name": "out_favorites",
+      "value": "移出我的收藏"
+    },
+    {
+      "name": "out_playlist",
+      "value": "移出歌单"
+    },
+    {
+      "name": "out_confirm",
+      "value": "移出选中的 %1$d 首歌曲？曲库和播放队列将保留。"
+    },
+    {
+      "name": "calendar_week",
+      "value": "%1$d 年第 %2$d 周"
+    },
+    {
+      "name": "calendar_month",
+      "value": "%1$d 年 %2$d 月"
+    },
+    {
+      "name": "calendar_year",
+      "value": "%1$d 年"
+    },
+    {
+      "name": "find_playlists",
+      "value": "搜索歌单名称或简介"
+    },
+    {
+      "name": "crop_title",
+      "value": "拖动或双指缩放封面"
+    },
+    {
+      "name": "crop_reset",
+      "value": "重置"
+    },
+    {
+      "name": "author_info",
+      "value": "作者"
+    },
+    {
+      "name": "licenses_info",
+      "value": "开源许可"
+    },
+    {
+      "name": "license_body",
+      "value": "开发测试工具 Hypium · Apache License 2.0"
+    },
+    {
+      "name": "browser_error",
+      "value": "无法打开浏览器"
+    },
+    {
+      "name": "bili_profile",
+      "value": "作者的哔哩哔哩主页"
+    },
+    {
+      "name": "git_profile",
+      "value": "作者的 GitHub 主页"
+    },
+    {
+      "name": "multi_tracks",
+      "value": "多选"
+    },
+    {
+      "name": "remove_from_library",
+      "value": "从曲库移除"
+    },
+    {
+      "name": "remove_tracks_hint",
+      "value": "从曲库移除所选的 %1$d 首歌曲？原文件和当前播放队列保持不变。"
+    },
+    {
+      "name": "track_actions_short",
+      "value": "操作"
+    },
+    {
+      "name": "sort_group_count",
+      "value": "歌曲数量"
+    },
+    {
+      "name": "manual_import",
+      "value": "手动导入"
+    },
+    {
+      "name": "total_tracks",
+      "value": "共 %1$d 首歌曲"
+    },
+    {
+      "name": "total_artists",
+      "value": "共 %1$d 位艺人"
+    },
+    {
+      "name": "total_albums",
+      "value": "共 %1$d 张专辑"
+    },
+    {
+      "name": "total_folders",
+      "value": "共 %1$d 个文件夹"
+    },
+    {
+      "name": "display_mode",
+      "value": "显示模式"
+    },
+    {
+      "name": "mode_auto",
+      "value": "自动切换"
+    },
+    {
+      "name": "mode_dark",
+      "value": "深色模式"
+    },
+    {
+      "name": "mode_light",
+      "value": "浅色模式"
+    },
+    {
+      "name": "about_hint",
+      "value": "应用版本与开源许可"
+    },
+    {
+      "name": "emulator_files",
+      "value": "此模拟器仅支持文件多选"
+    },
+    {
+      "name": "look",
+      "value": "外观"
+    },
+    {
+      "name": "plain_theme",
+      "value": "使用纯色背景"
+    },
+    {
+      "name": "art_theme",
+      "value": "使用封面配色"
+    },
+    {
+      "name": "motion_off",
+      "value": "减少动态效果"
+    },
+    {
+      "name": "motion_on",
+      "value": "恢复动态效果"
+    },
+    {
+      "name": "maintenance",
+      "value": "维护"
+    },
+    {
+      "name": "rescan",
+      "value": "增量扫描"
+    },
+    {
+      "name": "backup_library",
+      "value": "导出曲库备份"
+    },
+    {
+      "name": "restore_library",
+      "value": "导入并恢复曲库"
+    },
+    {
+      "name": "restore_warning",
+      "value": "将停止播放并用所选备份替换当前曲库、收藏、歌单、播放记录、歌词和队列。当前修改将丢失，原始音频不受影响。确认恢复？"
+    },
+    {
+      "name": "rescan_result",
+      "value": "新增 %1$d · 更新 %2$d · 跳过 %3$d · 失败 %4$d"
+    },
+    {
+      "name": "backup_ok",
+      "value": "备份文件已生成，请通过系统分享保存副本。"
+    },
+    {
+      "name": "no_backup",
+      "value": "本机还没有曲库备份"
+    },
+    {
+      "name": "restore_ok",
+      "value": "曲库已恢复。若无法播放，请重新选择原文件授权。"
+    },
+    {
+      "name": "edit_tags",
+      "value": "编辑歌曲信息"
+    },
+    {
+      "name": "tags_hint",
+      "value": "仅修改曲库，重新扫描时保留编辑。原文件保持不变。"
+    },
+    {
+      "name": "tag_title",
+      "value": "歌曲标题"
+    },
+    {
+      "name": "tag_artist",
+      "value": "艺术家"
+    },
+    {
+      "name": "tag_album",
+      "value": "专辑"
+    },
+    {
+      "name": "tag_owner",
+      "value": "专辑艺术家"
+    },
+    {
+      "name": "save_tags",
+      "value": "保存到曲库"
+    },
+    {
+      "name": "folder_unavailable",
+      "value": "未能打开本地文件夹，请使用「导入歌曲」多选文件。"
+    },
+    {
+      "name": "all_tracks",
+      "value": "全部歌曲"
+    },
+    {
+      "name": "favorites",
+      "value": "我的收藏"
+    },
+    {
+      "name": "playlists",
+      "value": "歌单"
+    },
+    {
+      "name": "save_list",
+      "value": "保存"
+    },
+    {
+      "name": "create_list",
+      "value": "新建"
+    },
+    {
+      "name": "name_list",
+      "value": "歌单名称"
+    },
+    {
+      "name": "rename_list",
+      "value": "重命名"
+    },
+    {
+      "name": "delete_list",
+      "value": "删除歌单"
+    },
+    {
+      "name": "delete_hint",
+      "value": "删除“%1$s”？曲库和原文件会保留。"
+    },
+    {
+      "name": "back",
+      "value": "返回"
+    },
+    {
+      "name": "cancel",
+      "value": "取消"
+    },
+    {
+      "name": "add_list",
+      "value": "加入歌单"
+    },
+    {
+      "name": "out_list",
+      "value": "移出歌单"
+    },
+    {
+      "name": "num_songs",
+      "value": "%1$d 首"
+    },
+    {
+      "name": "more_ops",
+      "value": "•••"
+    },
+    {
+      "name": "fav_add",
+      "value": "收藏"
+    },
+    {
+      "name": "fav_remove",
+      "value": "取消收藏"
+    },
+    {
+      "name": "manage_song",
+      "value": "歌曲操作"
+    },
+    {
+      "name": "search_hint",
+      "value": "搜索歌曲、艺人、专辑或歌单"
+    },
+    {
+      "name": "search",
+      "value": "搜索"
+    },
+    {
+      "name": "nothing",
+      "value": "没有符合条件的歌曲"
+    },
+    {
+      "name": "sort_title",
+      "value": "标题"
+    },
+    {
+      "name": "sort_artist",
+      "value": "艺术家"
+    },
+    {
+      "name": "sort_added",
+      "value": "添加时间"
+    },
+    {
+      "name": "sort_time",
+      "value": "时长"
+    },
+    {
+      "name": "sort_custom",
+      "value": "歌单顺序"
+    },
+    {
+      "name": "ascending",
+      "value": "升序 ↑"
+    },
+    {
+      "name": "descending",
+      "value": "降序 ↓"
+    },
+    {
+      "name": "play_next",
+      "value": "下一首播放"
+    },
+    {
+      "name": "enqueue",
+      "value": "加到队尾"
+    },
+    {
+      "name": "queue",
+      "value": "队列"
+    },
+    {
+      "name": "lyrics",
+      "value": "歌词"
+    },
+    {
+      "name": "sleep",
+      "value": "睡眠定时"
+    },
+    {
+      "name": "off",
+      "value": "关闭定时"
+    },
+    {
+      "name": "minutes",
+      "value": "%1$d 分钟"
+    },
+    {
+      "name": "timer_left",
+      "value": "定时 %1$s"
+    },
+    {
+      "name": "sequence",
+      "value": "顺序播放"
+    },
+    {
+      "name": "repeat_list",
+      "value": "列表循环"
+    },
+    {
+      "name": "repeat_one",
+      "value": "单曲循环"
+    },
+    {
+      "name": "shuffle",
+      "value": "随机播放"
+    },
+    {
+      "name": "remove_row",
+      "value": "移出"
+    },
+    {
+      "name": "keep_now",
+      "value": "仅保留当前歌曲"
+    },
+    {
+      "name": "up",
+      "value": "上移"
+    },
+    {
+      "name": "down",
+      "value": "下移"
+    },
+    {
+      "name": "queue_error",
+      "value": "队列操作失败，请重试"
+    },
+    {
+      "name": "load_lrc",
+      "value": "选择 LRC / TTML"
+    },
+    {
+      "name": "no_lrc",
+      "value": "暂无同步歌词"
+    },
+    {
+      "name": "bad_lrc",
+      "value": "无法读取歌词，请选择带时间标签的 UTF-8 LRC / TTML 文件（最大 512 KB）"
+    },
+    {
+      "name": "earlier",
+      "value": "提前"
+    },
+    {
+      "name": "later",
+      "value": "延后"
+    },
+    {
+      "name": "offset",
+      "value": "%1$d 毫秒"
+    },
+    {
+      "name": "clear_queue_ask",
+      "value": "可仅保留当前歌曲，或清空包括当前歌曲在内的全部队列条目；曲库不会改变。"
+    },
+    {
+      "name": "now",
+      "value": "正在播放"
+    },
+    {
+      "name": "close_panel",
+      "value": "完成"
+    },
+    {
+      "name": "remove_title",
+      "value": "从曲库移除？"
+    },
+    {
+      "name": "remove_hint",
+      "value": "移除“%1$s”后，原文件和当前播放队列保持不变。"
+    },
+    {
+      "name": "keep_song",
+      "value": "保留"
+    },
+    {
+      "name": "remove_song",
+      "value": "移除"
+    },
+    {
+      "name": "library",
+      "value": "曲库"
+    },
+    {
+      "name": "seek",
+      "value": "调整进度"
+    },
+    {
+      "name": "previous",
+      "value": "上一首"
+    },
+    {
+      "name": "next",
+      "value": "下一首"
+    },
+    {
+      "name": "ordinal",
+      "value": "%1$d / %2$d"
+    },
+    {
+      "name": "resume",
+      "value": "继续曲库播放"
+    },
+    {
+      "name": "import_files",
+      "value": "导入歌曲"
+    },
+    {
+      "name": "import_folder",
+      "value": "导入文件夹"
+    },
+    {
+      "name": "cancel_scan",
+      "value": "已处理 %1$d · 取消导入"
+    },
+    {
+      "name": "cancelled",
+      "value": "已取消，已处理 %1$d 项"
+    },
+    {
+      "name": "summary",
+      "value": "处理 %1$d · 重复 %2$d · 失败 %3$d · 临时授权 %4$d"
+    },
+    {
+      "name": "library_error",
+      "value": "曲库操作失败，请重试或改选文件"
+    },
+    {
+      "name": "library_empty",
+      "value": "导入本地音乐后，点按歌曲即可播放"
+    },
+    {
+      "name": "back_page",
+      "value": "上一页"
+    },
+    {
+      "name": "forward_page",
+      "value": "下一页"
+    },
+    {
+      "name": "pick",
+      "value": "选择音乐"
+    },
+    {
+      "name": "empty",
+      "value": "从本地文件开始"
+    },
+    {
+      "name": "play",
+      "value": "播放"
+    },
+    {
+      "name": "pause",
+      "value": "暂停"
+    },
+    {
+      "name": "busy",
+      "value": "正在载入…"
+    },
+    {
+      "name": "retry",
+      "value": "无法打开或播放，请重新选择文件"
+    },
+    {
+      "name": "restore",
+      "value": "打开上次的文件"
+    },
+    {
+      "name": "temp",
+      "value": "仅本次可用"
+    },
+    {
+      "name": "limited",
+      "value": "系统控制或后台播放受限"
+    },
+    {
+      "name": "ready",
+      "value": "已保存读取授权"
+    },
+    {
+      "name": "local",
+      "value": "本地播放"
+    },
+    {
+      "name": "again",
+      "value": "重播"
+    },
+    {
+      "name": "library_tagline",
+      "value": "把喜欢的声音，留在身边"
+    },
+    {
+      "name": "search_active",
+      "value": "已按关键词筛选"
+    },
+    {
+      "name": "scanning",
+      "value": "正在整理本地音乐…"
+    },
+    {
+      "name": "unknown_artist",
+      "value": "未知艺术家"
+    },
+    {
+      "name": "page",
+      "value": "第 %1$d 页"
+    },
+    {
+      "name": "now_here",
+      "value": "还没有播放"
+    },
+    {
+      "name": "mini_hint",
+      "value": "挑选一首歌曲，开始聆听"
+    },
+    {
+      "name": "now_playing",
+      "value": "正在播放"
+    },
+    {
+      "name": "player_empty_title",
+      "value": "让音乐在此刻响起"
+    },
+    {
+      "name": "player_empty_hint",
+      "value": "从曲库选择一首歌曲，这里会显示封面、进度、歌词与音频信息。"
+    },
+    {
+      "name": "browse_library",
+      "value": "回到曲库"
+    },
+    {
+      "name": "play_now",
+      "value": "立即播放"
+    },
+    {
+      "name": "player_favorite",
+      "value": "歌曲收藏与操作"
+    },
+    {
+      "name": "more_short",
+      "value": "更多"
+    },
+    {
+      "name": "timer_short",
+      "value": "定时"
+    },
+    {
+      "name": "playback_speed",
+      "value": "播放速度"
+    },
+    {
+      "name": "view_album",
+      "value": "查看所属专辑"
+    },
+    {
+      "name": "song_info",
+      "value": "歌曲信息"
+    },
+    {
+      "name": "my_playlists",
+      "value": "我的歌单"
+    },
+    {
+      "name": "no_playlists",
+      "value": "还没有歌单，先到歌单页创建一个。"
+    },
+    {
+      "name": "song_details",
+      "value": "歌曲详情"
+    },
+    {
+      "name": "details_loading",
+      "value": "正在读取音频信息…"
+    },
+    {
+      "name": "details_unavailable",
+      "value": "未提供"
+    },
+    {
+      "name": "detail_format",
+      "value": "格式"
+    },
+    {
+      "name": "detail_bitrate",
+      "value": "比特率"
+    },
+    {
+      "name": "detail_sample_rate",
+      "value": "采样率"
+    },
+    {
+      "name": "detail_depth",
+      "value": "位深"
+    },
+    {
+      "name": "detail_channels",
+      "value": "声道"
+    },
+    {
+      "name": "detail_encoder",
+      "value": "编码器"
+    },
+    {
+      "name": "detail_decoder",
+      "value": "解码器"
+    },
+    {
+      "name": "detail_file",
+      "value": "文件名"
+    },
+    {
+      "name": "detail_file_size",
+      "value": "文件大小"
+    },
+    {
+      "name": "clear_queue",
+      "value": "清空其余"
+    },
+    {
+      "name": "clear_queue_title",
+      "value": "清空队列？"
+    },
+    {
+      "name": "playlists_tagline",
+      "value": "按此刻的心情，整理自己的节奏"
+    },
+    {
+      "name": "playlist_desc_hint",
+      "value": "写一句简介（可选）"
+    },
+    {
+      "name": "no_description",
+      "value": "还没有简介"
+    },
+    {
+      "name": "edit_playlist",
+      "value": "编辑歌单"
+    },
+    {
+      "name": "playlist_detail",
+      "value": "歌单详情"
+    },
+    {
+      "name": "no_playlists_yet",
+      "value": "创建第一个歌单"
+    },
+    {
+      "name": "playlists_empty_hint",
+      "value": "把喜欢的歌曲收进歌单，按自己的方式收藏每一刻。"
+    },
+    {
+      "name": "empty_playlist_hint",
+      "value": "歌单里还没有歌曲。到曲库中点击歌曲旁的更多按钮，把它加入这里。"
+    },
+    {
+      "name": "shuffle_play",
+      "value": "随机播放歌单"
+    },
+    {
+      "name": "export_m3u",
+      "value": "导出歌单"
+    },
+    {
+      "name": "export_hint",
+      "value": "生成歌单文件并打开系统分享"
+    },
+    {
+      "name": "exporting",
+      "value": "正在准备导出…"
+    },
+    {
+      "name": "exported",
+      "value": "已生成 M3U8，含原文件位置，不含音频。"
+    },
+    {
+      "name": "export_empty",
+      "value": "歌单是空的，没有可导出的歌曲"
+    },
+    {
+      "name": "export_canceled",
+      "value": "已取消导出"
+    },
+    {
+      "name": "export_error",
+      "value": "无法生成歌单文件或打开系统分享"
+    },
+    {
+      "name": "insights",
+      "value": "统计"
+    },
+    {
+      "name": "insights_tagline",
+      "value": "看见你的音乐收藏全貌"
+    },
+    {
+      "name": "total_duration",
+      "value": "曲库总时长"
+    },
+    {
+      "name": "total_duration_hint",
+      "value": "所有已导入歌曲的时长总和"
+    },
+    {
+      "name": "stat_tracks",
+      "value": "歌曲"
+    },
+    {
+      "name": "stat_artists",
+      "value": "艺术家"
+    },
+    {
+      "name": "stat_albums",
+      "value": "专辑"
+    },
+    {
+      "name": "top_artists",
+      "value": "常驻艺术家"
+    },
+    {
+      "name": "top_artists_hint",
+      "value": "按曲库歌曲数"
+    },
+    {
+      "name": "recently_added",
+      "value": "最近添加"
+    },
+    {
+      "name": "stats_empty",
+      "value": "暂无数据，导入歌曲后再来看看"
+    },
+    {
+      "name": "stats_note",
+      "value": "按本地时间统计。歌单只计入直接从该歌单发起的播放。"
+    },
+    {
+      "name": "settings",
+      "value": "设置"
+    },
+    {
+      "name": "settings_tagline",
+      "value": "让听歌更合你的方式"
+    },
+    {
+      "name": "appearance",
+      "value": "外观与动效"
+    },
+    {
+      "name": "appearance_hint",
+      "value": "封面、背景与动效由这里掌控"
+    },
+    {
+      "name": "tint_hint",
+      "value": "从当前封面提取主题色，铺在背景与控件中"
+    },
+    {
+      "name": "flow_bg",
+      "value": "封面流光背景"
+    },
+    {
+      "name": "flow_hint",
+      "value": "专辑取色模式下的可见流光；减少动态或省电时自动停用"
+    },
+    {
+      "name": "motion_label",
+      "value": "减少动态效果"
+    },
+    {
+      "name": "motion_hint",
+      "value": "关闭流光与过渡动画，保留清晰直接的界面反馈"
+    },
+    {
+      "name": "local_playback",
+      "value": "本地播放"
+    },
+    {
+      "name": "local_playback_hint",
+      "value": "从本机音乐开始，只读取你授权的文件"
+    },
+    {
+      "name": "pick_hint",
+      "value": "多选本机音频，加入曲库或直接播放"
+    },
+    {
+      "name": "restore_hint",
+      "value": "重新选择上次授权的音频文件"
+    },
+    {
+      "name": "resume_hint",
+      "value": "继续上次的播放队列和进度"
+    },
+    {
+      "name": "library_import",
+      "value": "导入与管理曲库"
+    },
+    {
+      "name": "library_import_hint",
+      "value": "重复歌曲自动跳过，原文件不会被改动"
+    },
+    {
+      "name": "import_files_hint",
+      "value": "多选音频文件，导入时可直接开始播放"
+    },
+    {
+      "name": "import_folder_hint",
+      "value": "HarmonyOS 6 及以上，授权一个本地文件夹"
+    },
+    {
+      "name": "maintenance_hint",
+      "value": "增量扫描、备份与恢复，尽在这里"
+    },
+    {
+      "name": "rescan_hint",
+      "value": "检查已授权文件夹中的新增与变更"
+    },
+    {
+      "name": "backup_hint",
+      "value": "生成数据库文件并打开系统分享"
+    },
+    {
+      "name": "restore_backup_hint",
+      "value": "选择星光乐音导出的 .db 文件，确认后覆盖曲库"
+    },
+    {
+      "name": "backup_note",
+      "value": "备份含文件位置、播放记录和歌词，请仅分享给可信对象。不含音频、授权或设置。"
+    },
+    {
+      "name": "backup_stamp",
+      "value": "上次备份时间：%1$s"
+    },
+    {
+      "name": "privacy_note",
+      "value": "所有音乐都在本机处理与播放。Starlight 不会上传你的文件或曲库。"
+    },
+    {
+      "name": "artists_tab",
+      "value": "艺人"
+    },
+    {
+      "name": "albums_tab",
+      "value": "专辑"
+    },
+    {
+      "name": "missing_album",
+      "value": "未知专辑"
+    },
+    {
+      "name": "group_total",
+      "value": "%1$d 首歌曲"
+    },
+    {
+      "name": "expand_nav",
+      "value": "展开导航"
+    },
+    {
+      "name": "hide_lyrics",
+      "value": "收起歌词"
+    },
+    {
+      "name": "show_lyrics",
+      "value": "在播放页展开歌词"
+    },
+    {
+      "name": "lyric_offset",
+      "value": "歌词偏移"
+    },
+    {
+      "name": "lyric_offset_reset",
+      "value": "恢复同步"
+    },
+    {
+      "name": "lyric_align_center",
+      "value": "居中"
+    },
+    {
+      "name": "lyric_align_left",
+      "value": "居左"
+    },
+    {
+      "name": "lyric_align_hint",
+      "value": "切换歌词对齐方式"
+    },
+    {
+      "name": "more_options",
+      "value": "更多选项"
+    },
+    {
+      "name": "equalizer_title",
+      "value": "均衡器"
+    },
+    {
+      "name": "eq_preset_flat",
+      "value": "默认"
+    },
+    {
+      "name": "eq_preset_bass",
+      "value": "低音增强"
+    },
+    {
+      "name": "eq_preset_vocal",
+      "value": "人声"
+    },
+    {
+      "name": "eq_preset_treble",
+      "value": "高音增强"
+    },
+    {
+      "name": "eq_reset",
+      "value": "重置均衡器"
+    },
+    {
+      "name": "eq_note",
+      "value": "频段曲线保存在本机，并按平均能量折算为系统响度增益。"
+    },
+    {
+      "name": "gain_title",
+      "value": "增益调整"
+    },
+    {
+      "name": "gain_reset",
+      "value": "恢复 0 dB"
+    },
+    {
+      "name": "gain_note",
+      "value": "通过系统媒体播放器的响度增益生效，范围 −12 至 +12 dB。"
+    },
+    {
+      "name": "gain_limited",
+      "value": "此音源不支持响度增益，设置已保存。"
+    },
+    {
+      "name": "cast_title",
+      "value": "投播"
+    },
+    {
+      "name": "cast_system_hint",
+      "value": "华为系统投播"
+    },
+    {
+      "name": "cast_unavailable",
+      "value": "当前设备或系统版本不支持投播。"
+    },
+    {
+      "name": "lyric_link",
+      "value": "歌词关联"
+    },
+    {
+      "name": "change_lrc",
+      "value": "更换 LRC / TTML"
+    },
+    {
+      "name": "unlink_lrc",
+      "value": "解除关联"
+    },
+    {
+      "name": "timer_custom_label",
+      "value": "自定义时长（分钟）"
+    },
+    {
+      "name": "timer_custom_hint",
+      "value": "1–1440 分钟"
+    },
+    {
+      "name": "timer_start",
+      "value": "开始定时"
+    },
+    {
+      "name": "timer_finish_label",
+      "value": "倒计时结束播完当前歌曲"
+    },
+    {
+      "name": "timer_finish_note",
+      "value": "倒计时归零后不立即暂停；当前歌曲自然播完后停止，不自动切到下一首。"
+    },
+    {
+      "name": "timer_finishing",
+      "value": "播完当前"
+    },
+    {
+      "name": "timer_finishing_hint",
+      "value": "倒计时已结束，当前歌曲播完后停止。"
+    },
+    {
+      "name": "timer_idle_hint",
+      "value": "选择预设或输入自定义时长开始倒计时。"
+    },
+    {
+      "name": "timer_invalid_hint",
+      "value": "请输入 1 至 1440 的整数分钟。"
+    },
+    {
+      "name": "share",
+      "value": "分享原音频"
+    },
+    {
+      "name": "about",
+      "value": "关于"
+    },
+    {
+      "name": "auto_start",
+      "value": "启动时自动续播"
+    },
+    {
+      "name": "fade",
+      "value": "调整每首歌开头和结尾的渐变时长"
+    },
+    {
+      "name": "palette",
+      "value": "主题色"
+    },
+    {
+      "name": "custom_theme",
+      "value": "自定义主题色"
+    },
+    {
+      "name": "locate",
+      "value": "定位当前歌曲"
+    },
+    {
+      "name": "periods",
+      "value": "今日 / 本周 / 本月 / 今年"
+    },
+    {
+      "name": "play_counts",
+      "value": "播放次数"
+    },
+    {
+      "name": "p_day",
+      "value": "今日"
+    },
+    {
+      "name": "p_week",
+      "value": "本周"
+    },
+    {
+      "name": "p_month",
+      "value": "本月"
+    },
+    {
+      "name": "p_year",
+      "value": "今年"
+    },
+    {
+      "name": "original_order",
+      "value": "原队列顺序"
+    },
+    {
+      "name": "shuffle_order",
+      "value": "随机播放顺序"
+    },
+    {
+      "name": "share_failed",
+      "value": "无法分享此文件"
+    },
+    {
+      "name": "preload",
+      "value": "预载下一首，缩短间隔"
+    },
+    {
+      "name": "track_actions",
+      "value": "歌曲操作"
+    },
+    {
+      "name": "move_earlier",
+      "value": "上移一位"
+    },
+    {
+      "name": "move_later",
+      "value": "下移一位"
+    },
+    {
+      "name": "stats_play",
+      "value": "播放统计"
+    },
+    {
+      "name": "stats_library",
+      "value": "曲库统计"
+    },
+    {
+      "name": "folders_tab",
+      "value": "文件夹"
+    },
+    {
+      "name": "empty_folders",
+      "value": "暂无已授权的音乐文件夹"
+    },
+    {
+      "name": "track_rg",
+      "value": "ReplayGain · 曲目"
+    },
+    {
+      "name": "album_rg",
+      "value": "ReplayGain · 专辑"
+    },
+    {
+      "name": "hex_apply",
+      "value": "应用"
+    },
+    {
+      "name": "hex_hint",
+      "value": "输入六位十六进制颜色，例如 #3975DE"
+    },
+    {
+      "name": "play_options",
+      "value": "播放选项"
+    },
+    {
+      "name": "refresh_done",
+      "value": "曲库已刷新"
+    },
+    {
+      "name": "auto_start_title",
+      "value": "自动续播"
+    },
+    {
+      "name": "preload_title",
+      "value": "下一首预载"
+    },
+    {
+      "name": "fade_title",
+      "value": "曲首曲尾淡入淡出"
+    },
+    {
+      "name": "reshuffle",
+      "value": "打乱顺序"
+    },
+    {
+      "name": "next_in_queue",
+      "value": "下一首播放"
+    },
+    {
+      "name": "select_songs",
+      "value": "选择歌曲"
+    },
+    {
+      "name": "selected_count",
+      "value": "已选择 %1$d 首"
+    },
+    {
+      "name": "choose_playlist_hint",
+      "value": "选择一个歌单批量添加所选歌曲"
+    },
+    {
+      "name": "unselect_all",
+      "value": "取消全选"
+    },
+    {
+      "name": "select_all",
+      "value": "全选"
+    },
+    {
+      "name": "remove_selected",
+      "value": "移出队列"
+    },
+    {
+      "name": "added_to_playlist",
+      "value": "已添加至歌单"
+    },
+    {
+      "name": "move_hint",
+      "value": "长按歌曲拖动排序，侧滑可指定位置"
+    },
+    {
+      "name": "edit_song_info",
+      "value": "歌曲信息编辑"
+    },
+    {
+      "name": "add_to_playlist",
+      "value": "添加至歌单"
+    },
+    {
+      "name": "copy_title",
+      "value": "复制歌名"
+    },
+    {
+      "name": "copy_artist",
+      "value": "复制艺人名"
+    },
+    {
+      "name": "copy_album",
+      "value": "复制专辑名"
+    },
+    {
+      "name": "copied_toast",
+      "value": "已复制"
+    },
+    {
+      "name": "timer_waiting_finish",
+      "value": "等待播完"
+    },
+    {
+      "name": "counts_note",
+      "value": "按本地播放记录汇总，点击播放即计一次。"
+    },
+    {
+      "name": "queue_empty",
+      "value": "队列中暂无可操作的歌曲"
+    },
+    {
+      "name": "clear_queue_done",
+      "value": "队列已清空"
+    },
+    {
+      "name": "clear_all_entries",
+      "value": "清空所有队列条目"
+    },
+    {
+      "name": "player_bg_title",
+      "value": "播放页背景"
+    },
+    {
+      "name": "player_bg_art",
+      "value": "专辑原图"
+    },
+    {
+      "name": "player_bg_color",
+      "value": "专辑取色"
+    },
+    {
+      "name": "player_bg_hint",
+      "value": "专辑原图使用等比例放大、模糊并压暗的封面，可调整模糊程度；专辑取色使用封面配色铺满整页，并可开启明显的流光背景。无封面时回退到设定主题色并压暗亮色。"
+    },
+    {
+      "name": "lyric_font_size",
+      "value": "歌词字号"
+    },
+    {
+      "name": "lyric_size_small",
+      "value": "小号"
+    },
+    {
+      "name": "lyric_size_normal",
+      "value": "标准"
+    },
+    {
+      "name": "lyric_size_large",
+      "value": "大号"
+    },
+    {
+      "name": "lyric_size_xlarge",
+      "value": "超大"
+    },
+    {
+      "name": "lyric_size_huge",
+      "value": "特大"
+    },
+    {
+      "name": "lyric_translation_show",
+      "value": "显示译文"
+    },
+    {
+      "name": "lyric_translation_hide",
+      "value": "隐藏译文"
+    },
+    {
+      "name": "offset_earlier_half",
+      "value": "提前 0.5 秒"
+    },
+    {
+      "name": "offset_later_half",
+      "value": "延后 0.5 秒"
+    },
+    {
+      "name": "lyric_manual_hint",
+      "value": "字幕中线已显示，点击字幕可跳转到该时间"
+    },
+    {
+      "name": "move_to_position",
+      "value": "移动到指定位置…"
+    },
+    {
+      "name": "move_to_title",
+      "value": "调整队列位置"
+    },
+    {
+      "name": "move_target",
+      "value": "第 %1$d 位 · 共 %2$d 首"
+    },
+    {
+      "name": "move_to_top",
+      "value": "移至顶部"
+    },
+    {
+      "name": "move_to_bottom",
+      "value": "移至底部"
+    },
+    {
+      "name": "move_picker_hint",
+      "value": "拖动滑杆选择目标位置，可移动到任意一页；原队列调序不会改变随机播放顺序。"
+    },
+    {
+      "name": "move_confirm",
+      "value": "移动到这里"
+    },
+    {
+      "name": "player_bg_blur",
+      "value": "背景模糊程度"
+    },
+    {
+      "name": "lyric_source_embedded",
+      "value": "歌词来源：内置"
+    },
+    {
+      "name": "lyric_source_external",
+      "value": "歌词来源：外部 LRC/TTML"
+    },
+    {
+      "name": "lyric_source_none",
+      "value": "歌词来源：无"
+    },
+    {
+      "name": "relink_embedded",
+      "value": "重新关联内置歌词"
+    },
+    {
+      "name": "lyric_source_builtin_lrc",
+      "value": "歌词来源：内置 LRC"
+    },
+    {
+      "name": "lyric_source_builtin_ttml",
+      "value": "歌词来源：内置 TTML"
+    },
+    {
+      "name": "lyric_source_external_lrc",
+      "value": "歌词来源：外部 LRC"
+    },
+    {
+      "name": "lyric_source_external_ttml",
+      "value": "歌词来源：外部 TTML"
+    },
+    {
+      "name": "sort_album_order",
+      "value": "按编号排序"
+    },
+    {
+      "name": "year_month",
+      "value": "%1$d年%2$s月"
+    },
+    {
+      "name": "unknown_month",
+      "value": "未知时间"
+    },
+    {
+      "name": "favorite_total",
+      "value": "%1$d 首歌曲"
+    },
+    {
+      "name": "list_total",
+      "value": "共 %1$d 个歌单"
+    },
+    {
+      "name": "make_playlist",
+      "value": "创建歌单"
+    },
+    {
+      "name": "multi_list",
+      "value": "多选"
+    },
+    {
+      "name": "cards_style",
+      "value": "卡片样式"
+    },
+    {
+      "name": "covers_style",
+      "value": "封面样式"
+    },
+    {
+      "name": "batch_done",
+      "value": "完成"
+    },
+    {
+      "name": "batch_delete",
+      "value": "删除选中的 %1$d 个歌单？歌曲仍会保留在曲库中。"
+    },
+    {
+      "name": "txt_menu",
+      "value": "TXT 文本（歌名与艺人）"
+    },
+    {
+      "name": "m3u_menu",
+      "value": "M3U8 播放列表（含文件位置）"
+    },
+    {
+      "name": "txt_saved",
+      "value": "已生成 TXT 歌曲清单"
+    },
+    {
+      "name": "find_list_song",
+      "value": "搜索歌单内歌曲"
+    },
+    {
+      "name": "list_no_match",
+      "value": "没有匹配的歌曲"
+    },
+    {
+      "name": "all_list_play",
+      "value": "播放全部"
+    },
+    {
+      "name": "photo_pick",
+      "value": "选择封面"
+    },
+    {
+      "name": "photo_clear",
+      "value": "恢复默认封面"
+    },
+    {
+      "name": "photo_fail",
+      "value": "无法处理图片，请重新选择"
+    },
+    {
+      "name": "crop_zoom",
+      "value": "缩放"
+    },
+    {
+      "name": "crop_x",
+      "value": "水平位置"
+    },
+    {
+      "name": "crop_y",
+      "value": "垂直位置"
+    },
+    {
+      "name": "manage_tracks",
+      "value": "管理歌曲"
+    },
+    {
+      "name": "remove_members",
+      "value": "从歌单移除所选的 %1$d 首歌曲？曲库和播放队列将保留。"
+    },
+    {
+      "name": "remove_members_btn",
+      "value": "从歌单移除"
+    },
+    {
+      "name": "drag_hint",
+      "value": "长按拖动排序，可一起移动本页选中的歌曲"
+    },
+    {
+      "name": "choose_page",
+      "value": "全选本页"
+    }
+  ]
+}

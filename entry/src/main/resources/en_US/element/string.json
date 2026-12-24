@@ -1,0 +1,1608 @@
+{
+  "string": [
+    {
+      "name": "missing_tracks",
+      "value": "Unmatched tracks"
+    },
+    {
+      "name": "transport_fade",
+      "value": "Fade on play and pause"
+    },
+    {
+      "name": "transport_hint",
+      "value": "Ease the volume up on resume and down on pause"
+    },
+    {
+      "name": "fade_seconds",
+      "value": "%1$d s"
+    },
+    {
+      "name": "fading_now",
+      "value": "Fading"
+    },
+    {
+      "name": "hand_title",
+      "value": "Grip detection"
+    },
+    {
+      "name": "hand_hint",
+      "value": "Move the index and collapsed navigation to your holding hand on supported devices"
+    },
+    {
+      "name": "rotation_title",
+      "value": "Screen orientation"
+    },
+    {
+      "name": "rotation_system",
+      "value": "Follow system"
+    },
+    {
+      "name": "rotation_auto",
+      "value": "Auto-rotate"
+    },
+    {
+      "name": "rotation_landscape",
+      "value": "Landscape"
+    },
+    {
+      "name": "rotation_portrait",
+      "value": "Portrait"
+    },
+    {
+      "name": "rotation_error",
+      "value": "Unable to rotate this window"
+    },
+    {
+      "name": "invalid_backup",
+      "value": "Cannot read this backup. Choose a compatible Starlight database file."
+    },
+    {
+      "name": "backup_working",
+      "value": "Processing backup…"
+    },
+    {
+      "name": "backup_failed",
+      "value": "Operation failed. Check the file and available storage."
+    },
+    {
+      "name": "playlist_too_large",
+      "value": "Choose an M3U8 file up to 16 MiB."
+    },
+    {
+      "name": "import_playlist",
+      "value": "Import playlist"
+    },
+    {
+      "name": "playlist_loaded",
+      "value": "Imported %1$d tracks. Unmatched tracks: %2$d."
+    },
+    {
+      "name": "playlist_unmatched",
+      "value": "No matches in your library. Import the audio files first."
+    },
+    {
+      "name": "playlist_invalid",
+      "value": "Could not import this file. Choose an M3U8 exported by Starlight."
+    },
+    {
+      "name": "choose_artist",
+      "value": "Choose an artist"
+    },
+    {
+      "name": "about_surprise",
+      "value": "Hear my song, friends, and raise the cup of love!"
+    },
+    {
+      "name": "reverse_list",
+      "value": "Reverse all"
+    },
+    {
+      "name": "out_favorites",
+      "value": "Remove from favorites"
+    },
+    {
+      "name": "out_playlist",
+      "value": "Remove from playlist"
+    },
+    {
+      "name": "out_confirm",
+      "value": "Remove %1$d selected tracks? Your library and queue will stay unchanged."
+    },
+    {
+      "name": "calendar_week",
+      "value": "%1$d · Week %2$d"
+    },
+    {
+      "name": "calendar_month",
+      "value": "%1$d · Month %2$d"
+    },
+    {
+      "name": "calendar_year",
+      "value": "%1$d"
+    },
+    {
+      "name": "find_playlists",
+      "value": "Search playlist names and descriptions"
+    },
+    {
+      "name": "crop_title",
+      "value": "Drag or pinch to frame the cover"
+    },
+    {
+      "name": "crop_reset",
+      "value": "Reset"
+    },
+    {
+      "name": "author_info",
+      "value": "Author"
+    },
+    {
+      "name": "licenses_info",
+      "value": "Open source licenses"
+    },
+    {
+      "name": "license_body",
+      "value": "Hypium test framework · Apache License 2.0"
+    },
+    {
+      "name": "browser_error",
+      "value": "Could not open the browser"
+    },
+    {
+      "name": "bili_profile",
+      "value": "Author on Bilibili"
+    },
+    {
+      "name": "git_profile",
+      "value": "Author on GitHub"
+    },
+    {
+      "name": "multi_tracks",
+      "value": "Select tracks"
+    },
+    {
+      "name": "remove_from_library",
+      "value": "Remove from library"
+    },
+    {
+      "name": "remove_tracks_hint",
+      "value": "Remove %1$d selected tracks from the library? The original files and current queue will be preserved."
+    },
+    {
+      "name": "track_actions_short",
+      "value": "Actions"
+    },
+    {
+      "name": "sort_group_count",
+      "value": "Song count"
+    },
+    {
+      "name": "manual_import",
+      "value": "Manual imports"
+    },
+    {
+      "name": "total_tracks",
+      "value": "Songs: %1$d"
+    },
+    {
+      "name": "total_artists",
+      "value": "Artists: %1$d"
+    },
+    {
+      "name": "total_albums",
+      "value": "Albums: %1$d"
+    },
+    {
+      "name": "total_folders",
+      "value": "Folders: %1$d"
+    },
+    {
+      "name": "display_mode",
+      "value": "Appearance mode"
+    },
+    {
+      "name": "mode_auto",
+      "value": "System"
+    },
+    {
+      "name": "mode_dark",
+      "value": "Dark"
+    },
+    {
+      "name": "mode_light",
+      "value": "Light"
+    },
+    {
+      "name": "about_hint",
+      "value": "Version and open-source licenses"
+    },
+    {
+      "name": "emulator_files",
+      "value": "This emulator supports files only"
+    },
+    {
+      "name": "look",
+      "value": "Style"
+    },
+    {
+      "name": "plain_theme",
+      "value": "Use plain background"
+    },
+    {
+      "name": "art_theme",
+      "value": "Use cover colors"
+    },
+    {
+      "name": "motion_off",
+      "value": "Reduce motion"
+    },
+    {
+      "name": "motion_on",
+      "value": "Enable motion"
+    },
+    {
+      "name": "maintenance",
+      "value": "Manage"
+    },
+    {
+      "name": "rescan",
+      "value": "Scan for changes"
+    },
+    {
+      "name": "backup_library",
+      "value": "Export library backup"
+    },
+    {
+      "name": "restore_library",
+      "value": "Import library backup"
+    },
+    {
+      "name": "restore_warning",
+      "value": "Stop playback and replace your library, favorites, playlists, history, lyrics and queue with this backup? Current changes will be lost. Audio files are unaffected."
+    },
+    {
+      "name": "rescan_result",
+      "value": "New %1$d · Updated %2$d · Skipped %3$d · Failed %4$d"
+    },
+    {
+      "name": "backup_ok",
+      "value": "Backup created. Save a copy from the share sheet."
+    },
+    {
+      "name": "no_backup",
+      "value": "No local backup yet"
+    },
+    {
+      "name": "restore_ok",
+      "value": "Library restored. Select original files again if access has expired."
+    },
+    {
+      "name": "edit_tags",
+      "value": "Edit metadata"
+    },
+    {
+      "name": "tags_hint",
+      "value": "Edits stay in your library across scans. Audio files remain unchanged."
+    },
+    {
+      "name": "tag_title",
+      "value": "Title"
+    },
+    {
+      "name": "tag_artist",
+      "value": "Artist"
+    },
+    {
+      "name": "tag_album",
+      "value": "Album"
+    },
+    {
+      "name": "tag_owner",
+      "value": "Album artist"
+    },
+    {
+      "name": "save_tags",
+      "value": "Save to library"
+    },
+    {
+      "name": "folder_unavailable",
+      "value": "Could not open a local folder. Use Import songs to select multiple files."
+    },
+    {
+      "name": "all_tracks",
+      "value": "All songs"
+    },
+    {
+      "name": "favorites",
+      "value": "Favorites"
+    },
+    {
+      "name": "playlists",
+      "value": "Playlists"
+    },
+    {
+      "name": "save_list",
+      "value": "Save"
+    },
+    {
+      "name": "create_list",
+      "value": "Create"
+    },
+    {
+      "name": "name_list",
+      "value": "Playlist name"
+    },
+    {
+      "name": "rename_list",
+      "value": "Rename"
+    },
+    {
+      "name": "delete_list",
+      "value": "Delete playlist"
+    },
+    {
+      "name": "delete_hint",
+      "value": "Delete “%1$s”? Library tracks and files will be kept."
+    },
+    {
+      "name": "back",
+      "value": "Back"
+    },
+    {
+      "name": "cancel",
+      "value": "Cancel"
+    },
+    {
+      "name": "add_list",
+      "value": "Add to playlist"
+    },
+    {
+      "name": "out_list",
+      "value": "Remove from playlist"
+    },
+    {
+      "name": "num_songs",
+      "value": "%1$d songs"
+    },
+    {
+      "name": "more_ops",
+      "value": "•••"
+    },
+    {
+      "name": "fav_add",
+      "value": "Favorite"
+    },
+    {
+      "name": "fav_remove",
+      "value": "Unfavorite"
+    },
+    {
+      "name": "manage_song",
+      "value": "Track actions"
+    },
+    {
+      "name": "search_hint",
+      "value": "Search tracks, artists, albums or playlists"
+    },
+    {
+      "name": "search",
+      "value": "Search"
+    },
+    {
+      "name": "nothing",
+      "value": "No matching tracks"
+    },
+    {
+      "name": "sort_title",
+      "value": "Title"
+    },
+    {
+      "name": "sort_artist",
+      "value": "Artist"
+    },
+    {
+      "name": "sort_added",
+      "value": "Added"
+    },
+    {
+      "name": "sort_time",
+      "value": "Duration"
+    },
+    {
+      "name": "sort_custom",
+      "value": "Playlist order"
+    },
+    {
+      "name": "ascending",
+      "value": "Ascending ↑"
+    },
+    {
+      "name": "descending",
+      "value": "Descending ↓"
+    },
+    {
+      "name": "play_next",
+      "value": "Play next"
+    },
+    {
+      "name": "enqueue",
+      "value": "Add to queue"
+    },
+    {
+      "name": "queue",
+      "value": "Queue"
+    },
+    {
+      "name": "lyrics",
+      "value": "Lyrics"
+    },
+    {
+      "name": "sleep",
+      "value": "Sleep timer"
+    },
+    {
+      "name": "off",
+      "value": "Stop timer"
+    },
+    {
+      "name": "minutes",
+      "value": "%1$d min"
+    },
+    {
+      "name": "timer_left",
+      "value": "Sleep %1$s"
+    },
+    {
+      "name": "sequence",
+      "value": "In order"
+    },
+    {
+      "name": "repeat_list",
+      "value": "Repeat all"
+    },
+    {
+      "name": "repeat_one",
+      "value": "Repeat one"
+    },
+    {
+      "name": "shuffle",
+      "value": "Shuffle"
+    },
+    {
+      "name": "remove_row",
+      "value": "Remove"
+    },
+    {
+      "name": "keep_now",
+      "value": "Keep current only"
+    },
+    {
+      "name": "up",
+      "value": "Up"
+    },
+    {
+      "name": "down",
+      "value": "Down"
+    },
+    {
+      "name": "queue_error",
+      "value": "Queue update failed. Try again."
+    },
+    {
+      "name": "load_lrc",
+      "value": "Open LRC / TTML"
+    },
+    {
+      "name": "no_lrc",
+      "value": "No synced lyrics"
+    },
+    {
+      "name": "bad_lrc",
+      "value": "Choose a timed UTF-8 LRC / TTML file up to 512 KB."
+    },
+    {
+      "name": "earlier",
+      "value": "Earlier"
+    },
+    {
+      "name": "later",
+      "value": "Later"
+    },
+    {
+      "name": "offset",
+      "value": "%1$d ms"
+    },
+    {
+      "name": "clear_queue_ask",
+      "value": "Keep only the current song, or clear every queue entry including the current one. Your library is not changed."
+    },
+    {
+      "name": "now",
+      "value": "Now playing"
+    },
+    {
+      "name": "close_panel",
+      "value": "Done"
+    },
+    {
+      "name": "remove_title",
+      "value": "Remove from library?"
+    },
+    {
+      "name": "remove_hint",
+      "value": "Removing “%1$s” keeps the original file and the current queue."
+    },
+    {
+      "name": "keep_song",
+      "value": "Keep"
+    },
+    {
+      "name": "remove_song",
+      "value": "Remove"
+    },
+    {
+      "name": "library",
+      "value": "Library"
+    },
+    {
+      "name": "seek",
+      "value": "Seek"
+    },
+    {
+      "name": "previous",
+      "value": "Previous"
+    },
+    {
+      "name": "next",
+      "value": "Next"
+    },
+    {
+      "name": "ordinal",
+      "value": "%1$d / %2$d"
+    },
+    {
+      "name": "resume",
+      "value": "Resume library"
+    },
+    {
+      "name": "import_files",
+      "value": "Import songs"
+    },
+    {
+      "name": "import_folder",
+      "value": "Import folder"
+    },
+    {
+      "name": "cancel_scan",
+      "value": "Processed %1$d · Cancel"
+    },
+    {
+      "name": "cancelled",
+      "value": "Cancelled after %1$d items"
+    },
+    {
+      "name": "summary",
+      "value": "Processed %1$d · Repeated %2$d · Failed %3$d · Temporary %4$d"
+    },
+    {
+      "name": "library_error",
+      "value": "Library unavailable. Retry or select files."
+    },
+    {
+      "name": "library_empty",
+      "value": "Import local music, then tap a song to play."
+    },
+    {
+      "name": "back_page",
+      "value": "Back"
+    },
+    {
+      "name": "forward_page",
+      "value": "More"
+    },
+    {
+      "name": "pick",
+      "value": "Open audio"
+    },
+    {
+      "name": "empty",
+      "value": "Choose a local track"
+    },
+    {
+      "name": "play",
+      "value": "Play"
+    },
+    {
+      "name": "pause",
+      "value": "Pause"
+    },
+    {
+      "name": "busy",
+      "value": "Loading…"
+    },
+    {
+      "name": "retry",
+      "value": "Cannot play. Select a file again."
+    },
+    {
+      "name": "restore",
+      "value": "Open last file"
+    },
+    {
+      "name": "temp",
+      "value": "Temporary access"
+    },
+    {
+      "name": "limited",
+      "value": "System controls or background limited"
+    },
+    {
+      "name": "ready",
+      "value": "Read access saved"
+    },
+    {
+      "name": "local",
+      "value": "Local playback"
+    },
+    {
+      "name": "again",
+      "value": "Replay"
+    },
+    {
+      "name": "library_tagline",
+      "value": "Your music, close at hand"
+    },
+    {
+      "name": "search_active",
+      "value": "Filtering by search"
+    },
+    {
+      "name": "scanning",
+      "value": "Organizing your local music…"
+    },
+    {
+      "name": "unknown_artist",
+      "value": "Unknown artist"
+    },
+    {
+      "name": "page",
+      "value": "Page %1$d"
+    },
+    {
+      "name": "now_here",
+      "value": "Nothing playing"
+    },
+    {
+      "name": "mini_hint",
+      "value": "Pick a song to begin"
+    },
+    {
+      "name": "now_playing",
+      "value": "Now playing"
+    },
+    {
+      "name": "player_empty_title",
+      "value": "Let the music play"
+    },
+    {
+      "name": "player_empty_hint",
+      "value": "Pick a song from your library to see the cover, progress, lyrics and audio details here."
+    },
+    {
+      "name": "browse_library",
+      "value": "Browse library"
+    },
+    {
+      "name": "play_now",
+      "value": "Play now"
+    },
+    {
+      "name": "player_favorite",
+      "value": "Track actions"
+    },
+    {
+      "name": "more_short",
+      "value": "More"
+    },
+    {
+      "name": "timer_short",
+      "value": "Timer"
+    },
+    {
+      "name": "playback_speed",
+      "value": "Playback speed"
+    },
+    {
+      "name": "view_album",
+      "value": "View album"
+    },
+    {
+      "name": "song_info",
+      "value": "Track info"
+    },
+    {
+      "name": "my_playlists",
+      "value": "Your playlists"
+    },
+    {
+      "name": "no_playlists",
+      "value": "No playlists yet. Create one in Playlists."
+    },
+    {
+      "name": "song_details",
+      "value": "Track details"
+    },
+    {
+      "name": "details_loading",
+      "value": "Reading audio details…"
+    },
+    {
+      "name": "details_unavailable",
+      "value": "Not available"
+    },
+    {
+      "name": "detail_format",
+      "value": "Format"
+    },
+    {
+      "name": "detail_bitrate",
+      "value": "Bit rate"
+    },
+    {
+      "name": "detail_sample_rate",
+      "value": "Sample rate"
+    },
+    {
+      "name": "detail_depth",
+      "value": "Bit depth"
+    },
+    {
+      "name": "detail_channels",
+      "value": "Channels"
+    },
+    {
+      "name": "detail_encoder",
+      "value": "Encoder"
+    },
+    {
+      "name": "detail_decoder",
+      "value": "Decoder"
+    },
+    {
+      "name": "detail_file",
+      "value": "File name"
+    },
+    {
+      "name": "detail_file_size",
+      "value": "File size"
+    },
+    {
+      "name": "clear_queue",
+      "value": "Clear others"
+    },
+    {
+      "name": "clear_queue_title",
+      "value": "Clear queue?"
+    },
+    {
+      "name": "playlists_tagline",
+      "value": "Make a soundtrack for every mood"
+    },
+    {
+      "name": "playlist_desc_hint",
+      "value": "Add a short description (optional)"
+    },
+    {
+      "name": "no_description",
+      "value": "No description yet"
+    },
+    {
+      "name": "edit_playlist",
+      "value": "Edit playlist"
+    },
+    {
+      "name": "playlist_detail",
+      "value": "Playlist"
+    },
+    {
+      "name": "no_playlists_yet",
+      "value": "Create your first playlist"
+    },
+    {
+      "name": "playlists_empty_hint",
+      "value": "Gather the songs you love and make each moment your own."
+    },
+    {
+      "name": "empty_playlist_hint",
+      "value": "No songs here yet. In your library, open a song’s more menu and add it to this playlist."
+    },
+    {
+      "name": "shuffle_play",
+      "value": "Shuffle playlist"
+    },
+    {
+      "name": "export_m3u",
+      "value": "Export playlist"
+    },
+    {
+      "name": "export_hint",
+      "value": "Create a playlist file and open the share sheet"
+    },
+    {
+      "name": "exporting",
+      "value": "Preparing export…"
+    },
+    {
+      "name": "exported",
+      "value": "M3U8 ready. It includes file locations but no audio."
+    },
+    {
+      "name": "export_empty",
+      "value": "This playlist has no songs to export"
+    },
+    {
+      "name": "export_canceled",
+      "value": "Export canceled"
+    },
+    {
+      "name": "export_error",
+      "value": "Could not create the playlist file or open the share sheet."
+    },
+    {
+      "name": "insights",
+      "value": "Statistics"
+    },
+    {
+      "name": "insights_tagline",
+      "value": "A closer look at your music"
+    },
+    {
+      "name": "total_duration",
+      "value": "Library listening time"
+    },
+    {
+      "name": "total_duration_hint",
+      "value": "Combined duration of imported tracks"
+    },
+    {
+      "name": "stat_tracks",
+      "value": "Tracks"
+    },
+    {
+      "name": "stat_artists",
+      "value": "artists"
+    },
+    {
+      "name": "stat_albums",
+      "value": "albums"
+    },
+    {
+      "name": "top_artists",
+      "value": "Top artists"
+    },
+    {
+      "name": "top_artists_hint",
+      "value": "By track count"
+    },
+    {
+      "name": "recently_added",
+      "value": "Recently added"
+    },
+    {
+      "name": "stats_empty",
+      "value": "Nothing here yet. Add some music and come back."
+    },
+    {
+      "name": "stats_note",
+      "value": "Periods use local time. Only plays started from a playlist count toward that playlist."
+    },
+    {
+      "name": "settings",
+      "value": "Settings"
+    },
+    {
+      "name": "settings_tagline",
+      "value": "Make listening yours"
+    },
+    {
+      "name": "appearance",
+      "value": "Appearance & motion"
+    },
+    {
+      "name": "appearance_hint",
+      "value": "Your cover, background and motion"
+    },
+    {
+      "name": "tint_hint",
+      "value": "Tint the background and controls with colors from the current cover"
+    },
+    {
+      "name": "flow_bg",
+      "value": "Cover color flow"
+    },
+    {
+      "name": "flow_hint",
+      "value": "Visible moving glow in Album colors mode; paused for reduced motion or power saving"
+    },
+    {
+      "name": "motion_label",
+      "value": "Reduce motion"
+    },
+    {
+      "name": "motion_hint",
+      "value": "Turn off flowing light and transitions while keeping clear feedback"
+    },
+    {
+      "name": "local_playback",
+      "value": "Local playback"
+    },
+    {
+      "name": "local_playback_hint",
+      "value": "Start from your own files. Only authorized files are read."
+    },
+    {
+      "name": "pick_hint",
+      "value": "Choose local audio to add or play"
+    },
+    {
+      "name": "restore_hint",
+      "value": "Choose the audio file you previously authorized"
+    },
+    {
+      "name": "resume_hint",
+      "value": "Continue your previous queue and position"
+    },
+    {
+      "name": "library_import",
+      "value": "Import & manage library"
+    },
+    {
+      "name": "library_import_hint",
+      "value": "Duplicates are skipped and original files stay untouched"
+    },
+    {
+      "name": "import_files_hint",
+      "value": "Select audio files. Playback can begin while importing."
+    },
+    {
+      "name": "import_folder_hint",
+      "value": "On HarmonyOS 6 or later, authorize a local folder"
+    },
+    {
+      "name": "maintenance_hint",
+      "value": "Incremental scans, local backups and recovery"
+    },
+    {
+      "name": "rescan_hint",
+      "value": "Check authorized folders for new or changed files"
+    },
+    {
+      "name": "backup_hint",
+      "value": "Create a database file and open the share sheet"
+    },
+    {
+      "name": "restore_backup_hint",
+      "value": "Choose an exported .db file and confirm before replacing the library"
+    },
+    {
+      "name": "backup_note",
+      "value": "Backups include file locations, play history and lyrics. Share only with trusted recipients. Audio, access grants and settings are excluded."
+    },
+    {
+      "name": "backup_stamp",
+      "value": "Last backup: %1$s"
+    },
+    {
+      "name": "privacy_note",
+      "value": "Everything is processed and played on device. Starlight never uploads your files or library."
+    },
+    {
+      "name": "artists_tab",
+      "value": "Artists"
+    },
+    {
+      "name": "albums_tab",
+      "value": "Albums"
+    },
+    {
+      "name": "missing_album",
+      "value": "Unknown album"
+    },
+    {
+      "name": "group_total",
+      "value": "Tracks: %1$d"
+    },
+    {
+      "name": "expand_nav",
+      "value": "Expand navigation"
+    },
+    {
+      "name": "hide_lyrics",
+      "value": "Hide lyrics"
+    },
+    {
+      "name": "show_lyrics",
+      "value": "Expand lyrics on the player"
+    },
+    {
+      "name": "lyric_offset",
+      "value": "Lyric offset"
+    },
+    {
+      "name": "lyric_offset_reset",
+      "value": "Reset offset"
+    },
+    {
+      "name": "lyric_align_center",
+      "value": "Center"
+    },
+    {
+      "name": "lyric_align_left",
+      "value": "Left"
+    },
+    {
+      "name": "lyric_align_hint",
+      "value": "Switch lyric alignment"
+    },
+    {
+      "name": "more_options",
+      "value": "More options"
+    },
+    {
+      "name": "equalizer_title",
+      "value": "Equalizer"
+    },
+    {
+      "name": "eq_preset_flat",
+      "value": "Flat"
+    },
+    {
+      "name": "eq_preset_bass",
+      "value": "Bass"
+    },
+    {
+      "name": "eq_preset_vocal",
+      "value": "Vocal"
+    },
+    {
+      "name": "eq_preset_treble",
+      "value": "Treble"
+    },
+    {
+      "name": "eq_reset",
+      "value": "Reset equalizer"
+    },
+    {
+      "name": "eq_note",
+      "value": "Band curves are saved on this device and contribute their average level as system loudness gain."
+    },
+    {
+      "name": "gain_title",
+      "value": "Gain"
+    },
+    {
+      "name": "gain_reset",
+      "value": "Reset to 0 dB"
+    },
+    {
+      "name": "gain_note",
+      "value": "Applied through the system media player loudness gain, from -12 to +12 dB."
+    },
+    {
+      "name": "gain_limited",
+      "value": "This source does not support loudness gain; the setting was saved."
+    },
+    {
+      "name": "cast_title",
+      "value": "Cast"
+    },
+    {
+      "name": "cast_system_hint",
+      "value": "Huawei system cast"
+    },
+    {
+      "name": "cast_unavailable",
+      "value": "Casting is not available on this device or system version."
+    },
+    {
+      "name": "lyric_link",
+      "value": "Lyrics link"
+    },
+    {
+      "name": "change_lrc",
+      "value": "Change LRC / TTML"
+    },
+    {
+      "name": "unlink_lrc",
+      "value": "Remove association"
+    },
+    {
+      "name": "timer_custom_label",
+      "value": "Custom length (minutes)"
+    },
+    {
+      "name": "timer_custom_hint",
+      "value": "1–1440 minutes"
+    },
+    {
+      "name": "timer_start",
+      "value": "Start timer"
+    },
+    {
+      "name": "timer_finish_label",
+      "value": "Finish the current song when the timer ends"
+    },
+    {
+      "name": "timer_finish_note",
+      "value": "At zero the current song keeps playing; playback stops when it ends and does not advance."
+    },
+    {
+      "name": "timer_finishing",
+      "value": "Finishing"
+    },
+    {
+      "name": "timer_finishing_hint",
+      "value": "Countdown ended; playback stops when this song finishes."
+    },
+    {
+      "name": "timer_idle_hint",
+      "value": "Choose a preset or enter a custom length to start the countdown."
+    },
+    {
+      "name": "timer_invalid_hint",
+      "value": "Enter whole minutes from 1 to 1440."
+    },
+    {
+      "name": "share",
+      "value": "Share original audio"
+    },
+    {
+      "name": "about",
+      "value": "About"
+    },
+    {
+      "name": "auto_start",
+      "value": "Play on startup"
+    },
+    {
+      "name": "fade",
+      "value": "Set how long each track fades in and out"
+    },
+    {
+      "name": "palette",
+      "value": "Theme color"
+    },
+    {
+      "name": "custom_theme",
+      "value": "Custom theme color"
+    },
+    {
+      "name": "locate",
+      "value": "Locate playing track"
+    },
+    {
+      "name": "periods",
+      "value": "Today / Week / Month / Year"
+    },
+    {
+      "name": "play_counts",
+      "value": "Play counts"
+    },
+    {
+      "name": "p_day",
+      "value": "Today"
+    },
+    {
+      "name": "p_week",
+      "value": "Week"
+    },
+    {
+      "name": "p_month",
+      "value": "Month"
+    },
+    {
+      "name": "p_year",
+      "value": "Year"
+    },
+    {
+      "name": "original_order",
+      "value": "Original order"
+    },
+    {
+      "name": "shuffle_order",
+      "value": "Shuffle order"
+    },
+    {
+      "name": "share_failed",
+      "value": "Cannot share this file"
+    },
+    {
+      "name": "preload",
+      "value": "Preload next track"
+    },
+    {
+      "name": "track_actions",
+      "value": "Track actions"
+    },
+    {
+      "name": "move_earlier",
+      "value": "Move up"
+    },
+    {
+      "name": "move_later",
+      "value": "Move down"
+    },
+    {
+      "name": "stats_play",
+      "value": "Play statistics"
+    },
+    {
+      "name": "stats_library",
+      "value": "Library statistics"
+    },
+    {
+      "name": "folders_tab",
+      "value": "Folders"
+    },
+    {
+      "name": "empty_folders",
+      "value": "No authorized music folders"
+    },
+    {
+      "name": "track_rg",
+      "value": "ReplayGain · Track"
+    },
+    {
+      "name": "album_rg",
+      "value": "ReplayGain · Album"
+    },
+    {
+      "name": "hex_apply",
+      "value": "Apply"
+    },
+    {
+      "name": "hex_hint",
+      "value": "Enter a six-digit HEX color, e.g. #3975DE"
+    },
+    {
+      "name": "play_options",
+      "value": "Playback options"
+    },
+    {
+      "name": "refresh_done",
+      "value": "Library refreshed"
+    },
+    {
+      "name": "auto_start_title",
+      "value": "Auto-resume"
+    },
+    {
+      "name": "preload_title",
+      "value": "Preload next"
+    },
+    {
+      "name": "fade_title",
+      "value": "Fade at track boundaries"
+    },
+    {
+      "name": "reshuffle",
+      "value": "Shuffle again"
+    },
+    {
+      "name": "next_in_queue",
+      "value": "Up next"
+    },
+    {
+      "name": "select_songs",
+      "value": "Select songs"
+    },
+    {
+      "name": "selected_count",
+      "value": "%1$d selected"
+    },
+    {
+      "name": "choose_playlist_hint",
+      "value": "Choose a playlist for the selected songs"
+    },
+    {
+      "name": "unselect_all",
+      "value": "Clear selection"
+    },
+    {
+      "name": "select_all",
+      "value": "Select all"
+    },
+    {
+      "name": "remove_selected",
+      "value": "Remove from queue"
+    },
+    {
+      "name": "added_to_playlist",
+      "value": "Added to playlist"
+    },
+    {
+      "name": "move_hint",
+      "value": "Hold a track to drag it, or swipe to choose a position"
+    },
+    {
+      "name": "edit_song_info",
+      "value": "Edit song info"
+    },
+    {
+      "name": "add_to_playlist",
+      "value": "Add to playlist"
+    },
+    {
+      "name": "copy_title",
+      "value": "Copy title"
+    },
+    {
+      "name": "copy_artist",
+      "value": "Copy artist"
+    },
+    {
+      "name": "copy_album",
+      "value": "Copy album"
+    },
+    {
+      "name": "copied_toast",
+      "value": "Copied"
+    },
+    {
+      "name": "timer_waiting_finish",
+      "value": "Waiting for track to finish"
+    },
+    {
+      "name": "counts_note",
+      "value": "Based on local play history. Each playback start counts once."
+    },
+    {
+      "name": "queue_empty",
+      "value": "No songs available in the queue"
+    },
+    {
+      "name": "clear_queue_done",
+      "value": "Queue cleared"
+    },
+    {
+      "name": "clear_all_entries",
+      "value": "Clear all queue entries"
+    },
+    {
+      "name": "player_bg_title",
+      "value": "Player background"
+    },
+    {
+      "name": "player_bg_art",
+      "value": "Album artwork"
+    },
+    {
+      "name": "player_bg_color",
+      "value": "Album colors"
+    },
+    {
+      "name": "player_bg_hint",
+      "value": "Album artwork uses the enlarged, blurred and darkened cover with adjustable blur. Album colors fills the page with the cover palette and offers a visible moving glow. Without a cover both fall back to the theme color, with light colors darkened."
+    },
+    {
+      "name": "lyric_font_size",
+      "value": "Lyric font size"
+    },
+    {
+      "name": "lyric_size_small",
+      "value": "Small"
+    },
+    {
+      "name": "lyric_size_normal",
+      "value": "Standard"
+    },
+    {
+      "name": "lyric_size_large",
+      "value": "Large"
+    },
+    {
+      "name": "lyric_size_xlarge",
+      "value": "Extra large"
+    },
+    {
+      "name": "lyric_size_huge",
+      "value": "Huge"
+    },
+    {
+      "name": "lyric_translation_show",
+      "value": "Show translation"
+    },
+    {
+      "name": "lyric_translation_hide",
+      "value": "Hide translation"
+    },
+    {
+      "name": "offset_earlier_half",
+      "value": "Earlier 0.5 s"
+    },
+    {
+      "name": "offset_later_half",
+      "value": "Later 0.5 s"
+    },
+    {
+      "name": "lyric_manual_hint",
+      "value": "Subtitle center line is visible. Tap a lyric to seek to that time."
+    },
+    {
+      "name": "move_to_position",
+      "value": "Move to position…"
+    },
+    {
+      "name": "move_to_title",
+      "value": "Move in queue"
+    },
+    {
+      "name": "move_target",
+      "value": "Position %1$d of %2$d"
+    },
+    {
+      "name": "move_to_top",
+      "value": "Move to top"
+    },
+    {
+      "name": "move_to_bottom",
+      "value": "Move to bottom"
+    },
+    {
+      "name": "move_picker_hint",
+      "value": "Drag the slider to any position across all pages. Original-order moves do not change shuffle order."
+    },
+    {
+      "name": "move_confirm",
+      "value": "Move here"
+    },
+    {
+      "name": "player_bg_blur",
+      "value": "Background blur"
+    },
+    {
+      "name": "lyric_source_embedded",
+      "value": "Lyrics source: Built-in"
+    },
+    {
+      "name": "lyric_source_external",
+      "value": "Lyrics source: External LRC/TTML"
+    },
+    {
+      "name": "lyric_source_none",
+      "value": "Lyrics source: None"
+    },
+    {
+      "name": "relink_embedded",
+      "value": "Relink built-in lyrics"
+    },
+    {
+      "name": "lyric_source_builtin_lrc",
+      "value": "Lyrics source: Built-in LRC"
+    },
+    {
+      "name": "lyric_source_builtin_ttml",
+      "value": "Lyrics source: Built-in TTML"
+    },
+    {
+      "name": "lyric_source_external_lrc",
+      "value": "Lyrics source: External LRC"
+    },
+    {
+      "name": "lyric_source_external_ttml",
+      "value": "Lyrics source: External TTML"
+    },
+    {
+      "name": "sort_album_order",
+      "value": "Album order"
+    },
+    {
+      "name": "year_month",
+      "value": "%2$s/%1$d"
+    },
+    {
+      "name": "unknown_month",
+      "value": "Unknown date"
+    },
+    {
+      "name": "favorite_total",
+      "value": "%1$d songs"
+    },
+    {
+      "name": "list_total",
+      "value": "%1$d playlists in total"
+    },
+    {
+      "name": "make_playlist",
+      "value": "Create playlist"
+    },
+    {
+      "name": "multi_list",
+      "value": "Select playlists"
+    },
+    {
+      "name": "cards_style",
+      "value": "Card view"
+    },
+    {
+      "name": "covers_style",
+      "value": "Cover view"
+    },
+    {
+      "name": "batch_done",
+      "value": "Done"
+    },
+    {
+      "name": "batch_delete",
+      "value": "Delete %1$d selected playlists? Songs will stay in your library."
+    },
+    {
+      "name": "txt_menu",
+      "value": "TXT · Titles and artists"
+    },
+    {
+      "name": "m3u_menu",
+      "value": "M3U8 · Includes file locations"
+    },
+    {
+      "name": "txt_saved",
+      "value": "TXT track list ready."
+    },
+    {
+      "name": "find_list_song",
+      "value": "Search this playlist"
+    },
+    {
+      "name": "list_no_match",
+      "value": "No matching songs"
+    },
+    {
+      "name": "all_list_play",
+      "value": "Play all"
+    },
+    {
+      "name": "photo_pick",
+      "value": "Choose cover"
+    },
+    {
+      "name": "photo_clear",
+      "value": "Reset cover"
+    },
+    {
+      "name": "photo_fail",
+      "value": "Unable to process image. Choose another photo."
+    },
+    {
+      "name": "crop_zoom",
+      "value": "Zoom"
+    },
+    {
+      "name": "crop_x",
+      "value": "Horizontal position"
+    },
+    {
+      "name": "crop_y",
+      "value": "Vertical position"
+    },
+    {
+      "name": "manage_tracks",
+      "value": "Manage songs"
+    },
+    {
+      "name": "remove_members",
+      "value": "Remove %1$d songs from the playlist? Your library and queue will stay unchanged."
+    },
+    {
+      "name": "remove_members_btn",
+      "value": "Remove from playlist"
+    },
+    {
+      "name": "drag_hint",
+      "value": "Touch and hold to reorder. Selected songs on this page move together."
+    },
+    {
+      "name": "choose_page",
+      "value": "Select page"
+    }
+  ]
+}
