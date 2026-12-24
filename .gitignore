@@ -7,6 +7,7 @@
 **/.preview/
 **/.cxx/
 /.ohpm/
+/.sign/
 local.properties
 signing.properties
 **/signingConfigs*.json5
