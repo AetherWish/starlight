@@ -2,6 +2,10 @@ export enum Mode {
   Sequence, RepeatAll, RepeatOne, Shuffle
 }
 
+export function nextMode(mode: Mode): Mode {
+  return mode === Mode.Shuffle ? Mode.Sequence : mode + 1
+}
+
 export function nextPosition(mode: Mode, current: number, count: number, delta: number,
   automatic: boolean, random: number): number {
   if (count <= 0 || current < 1 || current > count) {

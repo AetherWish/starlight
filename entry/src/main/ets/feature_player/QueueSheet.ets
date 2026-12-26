@@ -3,7 +3,7 @@ import { AppIcon } from '../common/AppIcon'
 import { glassEnabled } from '../common/Immersive'
 import { LibraryViewModel } from '../feature_library/LibraryViewModel'
 import { Playlist } from '../feature_playlist/Collections'
-import { Mode, Edit, QueueRow, dragQueueRows, queueRowKey } from '../playback_service/Policy'
+import { Mode, Edit, QueueRow, dragQueueRows, nextMode, queueRowKey } from '../playback_service/Policy'
 import { PlayerViewModel } from './PlayerViewModel'
 
 const CLEAR_RED: string = '#E5484D'
@@ -51,7 +51,7 @@ export struct QueueSheet {
       case Mode.Shuffle:
         return $r('sys.symbol.shuffle')
       default:
-        return $r('sys.symbol.music_note_list')
+        return $r('sys.symbol.order_play')
     }
   }
 
@@ -75,8 +75,7 @@ export struct QueueSheet {
     this.working = true
     this.localError = false
     try {
-      const next = ((this.player.mode + 1) % 4) as Mode
-      await this.player.changeMode(next)
+      await this.player.changeMode(nextMode(this.player.mode))
       this.clearMove()
       await this.player.showQueue(1)
     } catch {

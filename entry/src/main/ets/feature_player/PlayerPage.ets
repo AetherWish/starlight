@@ -13,6 +13,7 @@ import { applySheetMaterial, glassEnabled } from '../common/Immersive'
 import { lineTimestamp, LyricLine } from '../lyrics/Lrc'
 import { hiRes, Mode, parseTimerMinutes, PlayOrigin } from '../playback_service/Policy'
 import { Artwork } from './Artwork'
+import { CoverViewer } from './CoverViewer'
 import { PlayerBackdrop } from './PlayerBackdrop'
 import { PlayerViewModel } from './PlayerViewModel'
 import { bitrateText, channelText, depthText, rateText, sizeText } from './TrackDetails'
@@ -50,6 +51,10 @@ export struct PlayerPage {
   onBack: () => void = () => {}
   onManage: (section: string) => void = () => {}
   @State dragging: number = -1
+  // Slider.End can precede PanGesture.onActionEnd. Reset only on a new hit test.
+  private seekTouch: boolean = false
+  @State showCover: boolean = false
+  private previewUri: string = ''
   @State showInfo: boolean = false
   @State showTimer: boolean = false
   @State morePage: string = ''
@@ -193,19 +198,6 @@ export struct PlayerPage {
     return Math.min(420, this.widthVp - 48, Math.max(200, this.heightVp - 420))
   }
 
-  private modeIcon(): Resource {
-    switch (this.player.mode) {
-      case Mode.RepeatAll:
-        return $r('sys.symbol.repeat')
-      case Mode.RepeatOne:
-        return $r('sys.symbol.repeat_1')
-      case Mode.Shuffle:
-        return $r('sys.symbol.shuffle')
-      default:
-        return $r('sys.symbol.music_note_list')
-    }
-  }
-
   private modeGlyph(mode: number): Resource {
     switch (mode) {
       case Mode.RepeatAll:
@@ -215,7 +207,7 @@ export struct PlayerPage {
       case Mode.Shuffle:
         return $r('sys.symbol.shuffle')
       default:
-        return $r('sys.symbol.music_note_list')
+        return $r('sys.symbol.order_play')
     }
   }
 
@@ -1093,6 +1085,10 @@ export struct PlayerPage {
           Slider({ value: this.dragging >= 0 ? this.dragging : this.player.position,
             min: 0, max: Math.max(1, this.player.duration), step: 1 })
             .id('progress').width('100%')
+            .onTouchIntercept(() => {
+              this.seekTouch = true
+              return HitTestMode.Default
+            })
             .trackThickness(6).trackColor('#45FFFFFF').selectedColor(Color.White).blockColor(Color.White)
             .enabled(this.player.state !== 'completed' && this.player.duration > 0)
             .accessibilityText($r('app.string.seek'))
@@ -1114,7 +1110,7 @@ export struct PlayerPage {
 
         Row({ space: this.compact ? 4 : 7 }) {
           Button({ type: ButtonType.Circle }) {
-            AppIcon({ glyph: this.modeIcon(), iconSize: this.compact ? 19 : 21, tint: Color.White })
+            AppIcon({ glyph: this.modeGlyph(this.player.mode), iconSize: this.compact ? 19 : 21, tint: Color.White })
           }
           .id('mode').width(this.compact ? 40 : 46).height(this.compact ? 40 : 46).padding(0)
           .backgroundColor(Color.Transparent)
@@ -1164,7 +1160,8 @@ export struct PlayerPage {
           Button({ type: ButtonType.Capsule }) {
             Row({ space: 4 }) {
               AppIcon({ glyph: $r('sys.symbol.play_fill'), iconSize: 15, tint: Color.White })
-              Text(this.player.speed.toString() + '×').fontSize(12).fontWeight(FontWeight.Medium).fontColor(Color.White)
+              Text(this.player.speed === 1 ? $r('app.string.speed_short') : this.player.speed.toString() + '×')
+                .fontSize(12).fontWeight(FontWeight.Medium).fontColor(Color.White).maxLines(1)
             }
           }
           .id('speed').height(this.compact ? 36 : 40).layoutWeight(1)
@@ -1265,6 +1262,13 @@ export struct PlayerPage {
   }
 
   @Builder
+  coverViewer() {
+    CoverViewer({ uri: this.previewUri, closeViewer: () => { this.showCover = false },
+      topInset: this.getUIContext().px2vp(this.insetTop), bottomInset: this.getUIContext().px2vp(this.insetBottom),
+      leftInset: this.getUIContext().px2vp(this.insetLeft), rightInset: this.getUIContext().px2vp(this.insetRight) })
+  }
+
+  @Builder
   coverBlock() {
     Stack() {
       Stack() {
@@ -1276,6 +1280,10 @@ export struct PlayerPage {
       }
       .geometryTransition(this.side || this.saving || this.reduced ? '' : 'nowCover')
       .id('coverSwipe').translate({ x: this.slide })
+      .parallelGesture(LongPressGesture({ repeat: false }).onAction(() => {
+        this.previewUri = this.player.uri
+        this.showCover = true
+      }))
       .gesture(PanGesture({ direction: PanDirection.Horizontal, distance: 18 })
         .onActionUpdate((event: GestureEvent) => { this.slide = event.offsetX * 0.65 })
         .onActionCancel(() => { this.slide = 0 })
@@ -1578,8 +1586,13 @@ export struct PlayerPage {
         Column({ space: this.compact ? 5 : 9 }) {
           if (this.heightVp >= 430) {
           Column() { this.deck() }
+            .onTouchIntercept(() => {
+              this.seekTouch = false
+              return HitTestMode.Default
+            })
             .parallelGesture(PanGesture({ direction: PanDirection.Vertical, distance: 22 })
               .onActionEnd((event: GestureEvent) => {
+                if (this.seekTouch) { return }
                 if (this.lyricMode() && event.offsetY > Math.max(80, Math.abs(event.offsetX) * 1.6)) {
                   this.toggleLyrics()
                 }
@@ -1605,8 +1618,13 @@ export struct PlayerPage {
             }
           }.width('100%').constraintSize({ maxWidth: 560 }).padding({ top: this.compact ? 7 : (this.split ? 10 : 13) })
         }
+        .onTouchIntercept(() => {
+          this.seekTouch = false
+          return HitTestMode.Default
+        })
         .parallelGesture(PanGesture({ direction: PanDirection.Vertical, distance: 22 })
           .onActionEnd((event: GestureEvent) => {
+            if (this.seekTouch) { return }
             if (Math.abs(event.offsetY) < Math.max(86, Math.abs(event.offsetX) * 1.6)) { return }
             if (event.offsetY < 0) { this.toggleLyrics() } else { this.back() }
           }))
@@ -1645,6 +1663,7 @@ export struct PlayerPage {
       .bindSheet(this.showTimer, this.timerSheet(), this.timerSheetOptions())
     }
     .width('100%').height('100%').backgroundColor('#101827')
+    .bindContentCover($$this.showCover, this.coverViewer())
     .bindSheet(this.showInfo, this.moreSheet(), this.moreSheetOptions())
     .onAppear(() => {
       if (this.player.uri) {

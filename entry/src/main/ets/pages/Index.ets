@@ -1,7 +1,7 @@
 import { DetailBounds, DetailFlight } from './DetailFlight'
 import { CircleShape, RectShape } from '@kit.ArkUI'
 import { Playlist } from '../feature_playlist/Collections'
-import { preloadPlayerCover } from '../media_session/CoverLoader'
+import { cachedCover, preloadPlayerCover } from '../media_session/CoverLoader'
 import { AboutPage } from './AboutPage'
 import { ConfigurationConstant } from '@kit.AbilityKit'
 import { themeHex } from '../common/Hex'
@@ -72,11 +72,8 @@ struct Index {
   @State rightHand: boolean = false
   @StorageLink('playlistTiles') @Watch('saveAppearance') playlistTiles: boolean = false
   @State showPlaylistDetail: boolean = false
-  @State swipeX: number = 0
   private dockScroll: DockScroll = new DockScroll()
   private host: NavPathStack = new NavPathStack()
-  private swiping: boolean = false
-  private closingBySwipe: boolean = false
   private listening: boolean = false
   private holding = (hand: motion.HoldingHandStatus): void => {
     if (canIUse('SystemCapability.MultimodalAwareness.Motion')) {
@@ -725,10 +722,12 @@ struct Index {
     const old = this.flight
     this.flight = undefined
     this.hiddenDetail = ''
-    old?.cover.release().catch(() => {})
+    old?.cover?.release().catch(() => {})
   }
 
   private startFlight(key: string, title: string, font: number, destinationFont: number): void {
+    // A newly visible parent row can be tapped before the return animation finishes.
+    this.leavingDetail = false
     this.clearFlight()
     if (this.reduced || this.saving || !title) { return }
     this.detailOpacity = 1
@@ -779,7 +778,7 @@ struct Index {
   @Builder
   flightLayer() {
     Stack({ alignContent: Alignment.TopStart }) {
-      Image(this.flight!.cover)
+      Image(this.flight!.cover ?? $r('app.media.starlight'))
         .width(this.bounds.side).height(this.bounds.side).objectFit(ImageFit.Contain)
         .position({ x: this.bounds.coverX, y: this.bounds.coverY })
       Text(this.flight!.title).fontSize(this.bounds.font).fontWeight(FontWeight.Bold)
@@ -794,8 +793,6 @@ struct Index {
     if (this.showPlaylistDetail) {
       return
     }
-    this.swipeX = 0
-    this.closingBySwipe = false
     this.detailOpacity = 1
     this.getUIContext().animateTo({ duration: this.reduced || this.saving ? 0 : 280, curve: Curve.EaseOut },
       () => { this.showPlaylistDetail = true })
@@ -835,7 +832,12 @@ struct Index {
       const ui = this.getUIContext()
       const from = DetailBounds.read(ui, 'detail-' + key, destinationFont)
       if (!from) { return false }
-      const picture = ui.getComponentSnapshot().getSync('detail-' + key + '-cover')
+      // Album artwork is already decoded. Avoid a synchronous render-service
+      // snapshot on the back path, even for a missing or evicted cover.
+      const group = this.library.filter.group
+      const picture = group && key.startsWith('album-') ?
+        (cachedCover(group.coverUri, 112) ?? cachedCover(group.coverUri, 1024)) :
+        ui.getComponentSnapshot().getSync('detail-' + key + '-cover')
       this.bounds = from
       this.flight = new DetailFlight(key, title, picture, destinationFont)
       this.hiddenDetail = key
@@ -847,8 +849,6 @@ struct Index {
   }
 
   private closePlaylistState(): void {
-    this.swipeX = 0
-    this.closingBySwipe = false
     this.library.leavePlaylist()
     this.showPlaylistDetail = false
     this.detailOpacity = 1
@@ -921,16 +921,8 @@ struct Index {
     this.waitForAlbumReturn(ticket, key, sourceFont, 0)
   }
 
-  private returnAlbumWithFlight(ticket: number, key: string, sourceFont: number): void {
-    this.getUIContext().animateTo({ duration: 110, curve: Curve.EaseOut, onFinish: () => {
-      this.restoreAlbumReturn(ticket, key, sourceFont)
-    } }, () => { this.detailOpacity = 0 })
-  }
-
   private closeWithoutFlight(album: boolean): void {
     this.clearFlight()
-    this.swiping = false
-    this.closingBySwipe = false
     this.library.endSelection()
     this.library.searchOpen = false
     if (album) {
@@ -939,7 +931,6 @@ struct Index {
       this.services.viewport.songIndex = this.library.parentIndex
       this.library.leaveGroup().then(() => { this.leavingDetail = false })
     } else {
-      this.swipeX = 0
       this.getUIContext().animateTo({ duration: this.reduced || this.saving ? 0 : 240, curve: Curve.EaseOut },
         () => { this.showPlaylistDetail = false })
       this.library.leavePlaylist()
@@ -949,9 +940,6 @@ struct Index {
 
   private settleDetailAfterAbort(): void {
     this.detailOpacity = 1
-    this.swipeX = 0
-    this.closingBySwipe = false
-    this.swiping = false
     if (this.showPlaylistDetail) {
       this.showPlaylistDetail = false
       this.library.leavePlaylist()
@@ -963,17 +951,12 @@ struct Index {
     }
   }
 
-  private closePlaylistDetail(fromSwipe: boolean = false): void {
-    if (!this.detailVisible() || this.library.busy || this.leavingDetail || this.closingBySwipe) { return }
+  private closePlaylistDetail(): void {
+    if (!this.detailVisible() || this.library.busy || this.leavingDetail) { return }
     const album = this.tab === 0 && !!this.library.filter.group
     this.leavingDetail = true
     this.library.endSelection()
     this.library.searchOpen = false
-    if (fromSwipe) {
-      this.leavingDetail = false
-      this.closeWithoutFlight(album)
-      return
-    }
     const key = this.detailKeyNow()
     const title = this.detailTitleNow(key)
     if (!this.startReturnFlight(key, title, this.detailDestinationFont(key))) {
@@ -983,57 +966,8 @@ struct Index {
     }
     const ticket = this.flightTicket
     const sourceFont = this.detailSourceFont(key)
-    if (album) { this.returnAlbumWithFlight(ticket, key, sourceFont) }
+    if (album) { this.restoreAlbumReturn(ticket, key, sourceFont) }
     else { this.returnPlaylistWithFlight(ticket, key, sourceFont) }
-  }
-
-  private beginEdgeSwipe(event: GestureEvent): void {
-    this.swiping = false
-    if (!this.detailVisible() || this.library.busy || this.closingBySwipe || this.leavingDetail ||
-      event.fingerList.length === 0) {
-      return
-    }
-    if (event.fingerList[0].localX <= 32) {
-      this.swiping = true
-      this.swipeX = 0
-    }
-  }
-
-  private updateEdgeSwipe(event: GestureEvent): void {
-    if (this.swiping) {
-      this.swipeX = Math.min(this.widthVp, Math.max(0, event.offsetX))
-    }
-  }
-
-  private endEdgeSwipe(event: GestureEvent): void {
-    if (!this.swiping) {
-      return
-    }
-    this.swiping = false
-    const close = this.swipeX > this.widthVp * 0.28 || event.velocityX > 650
-    if (!close) {
-      this.getUIContext().animateTo({ duration: this.reduced || this.saving ? 0 : 220, curve: Curve.EaseOut },
-        () => { this.swipeX = 0 })
-      return
-    }
-    this.closingBySwipe = true
-    this.getUIContext().animateTo({ duration: this.reduced || this.saving ? 0 : 200, curve: Curve.EaseOut },
-      () => { this.swipeX = this.widthVp })
-    setTimeout(() => {
-      if (this.closingBySwipe) {
-        this.closingBySwipe = false
-        this.swipeX = 0
-        this.closePlaylistDetail(true)
-      }
-    }, this.reduced || this.saving ? 0 : 220)
-  }
-
-  private cancelEdgeSwipe(): void {
-    if (this.swiping) {
-      this.swiping = false
-      this.getUIContext().animateTo({ duration: this.reduced || this.saving ? 0 : 200, curve: Curve.EaseOut },
-        () => { this.swipeX = 0 })
-    }
   }
 
   @Builder
@@ -1068,13 +1002,6 @@ struct Index {
       if (event.type === TouchType.Down && this.flight && !this.leavingDetail) { this.clearFlight() }
     })
     .opacity(this.detailOpacity)
-    .translate({ x: this.swipeX })
-    .shadow(this.swipeX > 0 ? { radius: 24, color: '#33000000', offsetX: -8 } : { radius: 0, color: '#00000000' })
-    .parallelGesture(PanGesture({ direction: PanDirection.Horizontal, distance: 6 })
-      .onActionStart((event: GestureEvent) => this.beginEdgeSwipe(event))
-      .onActionUpdate((event: GestureEvent) => this.updateEdgeSwipe(event))
-      .onActionEnd((event: GestureEvent) => this.endEdgeSwipe(event))
-      .onActionCancel(() => this.cancelEdgeSwipe()))
     .transition((this.library.filter.scope === -3 || this.library.filter.scope > 0 ? TransitionEffect.OPACITY :
       TransitionEffect.move(TransitionEdge.END).combine(TransitionEffect.OPACITY))
       .animation({ duration: this.reduced || this.saving ? 0 : 280, curve: Curve.EaseOut }))

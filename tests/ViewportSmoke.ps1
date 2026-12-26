@@ -16,8 +16,8 @@ function Read-Probe {
   Start-Sleep -Milliseconds 550
   $path = '/data/local/tmp/starlight-viewport.json'
   Invoke-ProbeShell uitest dumpLayout -b $bundle -p $path | Out-Null
-  $tree = Invoke-ProbeShell cat $path | ConvertFrom-Json
-  $script:nodes = @(Find-ProbeNodes $tree)
+  $script:probeTree = Invoke-ProbeShell cat $path | ConvertFrom-Json
+  $script:nodes = @(Find-ProbeNodes $script:probeTree)
 }
 function Get-ProbeNode([string]$key) {
   $items = @($script:nodes | Where-Object id -eq $key)
@@ -33,6 +33,9 @@ function Get-ProbeRect([string]$key) {
   return @([int]$Matches[1],[int]$Matches[2],[int]$Matches[3],[int]$Matches[4])
 }
 function Press-Probe([string]$key) {
+  if ($key -like 'nav*' -and $key -notin $script:nodes.id -and 'expandNav' -in $script:nodes.id) {
+    Press-Probe expandNav
+  }
   $x1,$y1,$x2,$y2 = Get-ProbeRect $key
   Invoke-ProbeShell uitest uiInput click ([int](($x1+$x2)/2)) ([int](($y1+$y2)/2)) | Out-Null
   Read-Probe
@@ -41,8 +44,10 @@ function Open-Maintenance {
   Press-Probe navSettings
   $x1,$y1,$x2,$y2 = Get-ProbeRect settingsScroll
   $x = [int](($x1+$x2)/2)
-  for ($i=0; $i -lt 3 -and 'backupStatus' -notin $script:nodes.id; $i++) {
-    Invoke-ProbeShell uitest uiInput swipe $x ($y2-120) $x ($y1+100) 1500 | Out-Null
+  # Full-height lists extend behind the floating player and navigation.
+  $startY = [int]($y1 + ($y2-$y1)*0.7)
+  for ($i=0; $i -lt 6 -and 'backupStatus' -notin $script:nodes.id; $i++) {
+    Invoke-ProbeShell uitest uiInput swipe $x $startY $x ($y1+100) 1500 | Out-Null
     Read-Probe
   }
   $null = Get-ProbeNode backupStatus
@@ -129,7 +134,7 @@ if ($Maintenance) {
   Press-Probe like-1
   Open-Maintenance
   Press-Probe backupLibrary
-  if ((Get-ProbeNode backupStatus).text -notlike '已备份*') { throw 'Backup failed' }
+  if ((Get-ProbeNode backupStatus).text -notlike '备份文件已生成*') { throw 'Backup failed' }
   Press-Probe navLibrary
   Press-Probe like-1
   Press-Probe navPlaylists
@@ -138,10 +143,16 @@ if ($Maintenance) {
   Press-Probe collectionBack
   Open-Maintenance
   Press-Probe restoreLibrary
-  $cancel = @($script:nodes | Where-Object text -eq '取消')
-  if ($cancel.Count -ne 1 -or $cancel[0].bounds -notmatch '^\[\d+,(\d+)\]') { throw 'Missing restore dialog' }
-  $top = $Matches[1]
-  $confirm = @($script:nodes | Where-Object { $_.text -eq '恢复曲库' -and $_.bounds -match "^\[\d+,$top\]" })
+  # With large text the dialog actions can stack. Require both labels in
+  # the same action container, excluding the dialog title and settings row.
+  function Find-RestoreActions($node) {
+    $labels = @(Find-ProbeNodes $node)
+    if ('取消' -notin $labels.text -or '导入并恢复曲库' -notin $labels.text) { return }
+    $nested = @($node.children | ForEach-Object { Find-RestoreActions $_ })
+    if ($nested.Count) { return $nested }
+    $labels | Where-Object text -eq '导入并恢复曲库'
+  }
+  $confirm = @(Find-RestoreActions $script:probeTree)
   if ($confirm.Count -ne 1) { throw 'Ambiguous restore confirmation' }
   $confirm[0].id = 'probe-confirm'
   Press-Probe probe-confirm
@@ -165,6 +176,21 @@ foreach ($tab in @('artists','albums')) {
   }
   Press-Probe groupBack
   $null = Get-ProbeNode group-0
+  if ($tab -eq 'albums') {
+    Press-Probe group-0
+    $before = (Get-ProbeNode albumHero).bounds
+    $left,$top,$right,$bottom = Get-ProbeRect contentArea
+    # 24 vp inside the 374 vp fixture, outside the OS edge and inside the former app gesture.
+    $x = [int]($left + ($right-$left)*24/374)
+    $y = [int](($top+$bottom)/2)
+    Invoke-ProbeShell uitest uiInput swipe $x $y ([int](($left+$right)/2)) $y 1200 | Out-Null
+    Read-Probe
+    if ((Get-ProbeNode albumHero).bounds -ne $before) { throw 'Album moved during an in-app swipe' }
+    Invoke-ProbeShell uitest uiInput keyEvent Back | Out-Null
+    Read-Probe
+    $null = Get-ProbeNode group-0
+    Write-Output 'PASS album header back, inner swipe and system back'
+  }
 }
 Press-Probe scope-0
 Press-Probe navPlaylists
@@ -183,7 +209,8 @@ $null = Get-ProbeNode embeddedArtwork
 Press-Probe playerBack
 $x1,$y1,$x2,$y2 = Get-ProbeRect songs
 $x = [int]($x1+($x2-$x1)*0.3)
-Invoke-ProbeShell uitest uiInput swipe $x ($y2-70) $x ($y1+70) 1200 | Out-Null
+$startY = [int]($y1 + ($y2-$y1)*0.65)
+Invoke-ProbeShell uitest uiInput swipe $x $startY $x ($y1+70) 1200 | Out-Null
 Start-Sleep -Milliseconds 750
 Read-Probe
 if (!(First-Song) -or (First-Song) -eq 'song-1') { throw 'Fixture scroll failed' }
@@ -195,7 +222,12 @@ foreach ($mode in @(1,1,2,3,4,3,0)) {
   Press-Probe cycle
   $null = Get-ProbeNode "workspace-$mode"
   $null = Get-ProbeNode libraryPane
-  if ($mode -ge 3) { $null = Get-ProbeNode playerPane }
+  # Index.dual() keeps the side player only in portrait split layouts.
+  if ((Get-ProbeNode cycle).text -eq '711 x 798') {
+    $null = Get-ProbeNode playerPane
+  } else {
+    $null = Get-ProbeNode miniPlayer
+  }
   if ((First-Song) -ne $anchor) { throw "List moved from $anchor to $(First-Song)" }
   Write-Output "$((Get-ProbeNode cycle).text) mode=$mode first=$(First-Song)"
 }
@@ -205,6 +237,6 @@ if ((Get-ProbeNode title).text -ne 'Sample 01' -or $start -eq $end) { throw 'Pla
 Press-Probe toggle
 Write-Output "PASS Sample 01 $start -> $end"
 Press-Probe playerBack-queue
-$null = Get-ProbeNode queueBack
-Press-Probe queueBack
+$null = Get-ProbeNode queueClose
+Press-Probe queueClose
 Press-Probe playerBack

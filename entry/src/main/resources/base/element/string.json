@@ -709,6 +709,26 @@
       "value": "定时"
     },
     {
+      "name": "speed_short",
+      "value": "倍速"
+    },
+    {
+      "name": "cover_missing",
+      "value": "此曲目没有可用封面"
+    },
+    {
+      "name": "cover_saved",
+      "value": "封面已保存到图库"
+    },
+    {
+      "name": "cover_failed",
+      "value": "封面保存失败"
+    },
+    {
+      "name": "cover_save",
+      "value": "保存封面到图库"
+    },
+    {
       "name": "playback_speed",
       "value": "播放速度"
     },

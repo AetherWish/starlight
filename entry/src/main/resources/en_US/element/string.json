@@ -709,6 +709,26 @@
       "value": "Timer"
     },
     {
+      "name": "speed_short",
+      "value": "Speed"
+    },
+    {
+      "name": "cover_missing",
+      "value": "No cover available for this track"
+    },
+    {
+      "name": "cover_saved",
+      "value": "Cover saved to Gallery"
+    },
+    {
+      "name": "cover_failed",
+      "value": "Could not save cover"
+    },
+    {
+      "name": "cover_save",
+      "value": "Save cover to Gallery"
+    },
+    {
       "name": "playback_speed",
       "value": "Playback speed"
     },

@@ -1,5 +1,10 @@
 # API 兼容清单
 
+## 未发布 · 播放面板
+
+- 使用 API 12 起的 `onTouchIntercept` 区分进度条起手与页面滑动。系统 `setLoopMode` 回调按点击处理，由播放服务在串行命令内计算下一模式，状态推送继续使用 `sessionMode` 映射。
+- `bindContentCover` 展示独立封面副本。有图库能力时使用纯图标 `SaveButton`，仅授权成功后通过 `PhotoAccessHelper.createAsset` 新建 PNG，写入当前预览副本。未申请常驻图库读写权限，未修改音频文件。
+
 ## 未发布 · 发布前构建与运行时守卫（2026-12-24）
 
 本机已升级至 DevEco Studio 26.0.1.450，默认 SDK 为 HarmonyOS 26.0.1 Release（API 26，26.0.1.130），配套 Hvigor 6.26.22、OHPM 26.0.1.220 与 Node 24.14.1。已在升级后重新核对 `openharmony/ets/kits`、对应的 `openharmony/ets/api` 声明及 `openharmony/toolchains/lib/PermissionDefinitions.json`；`build-profile.json5` 仍为 compatible 22、target 26，没有新增权限、依赖或高版本调用。
@@ -110,7 +115,7 @@ AVMetadataExtractor.fetchAlbumCover、PixelMap、effectKit.createColorPicker 和
 ## 未发布 · 沉浸光感作用域与内联歌词
 
 - 官方文档（[开启沉浸光感](https://developer.huawei.com/consumer/cn/doc/harmonyOS-guides/arkts-immersive-light-sense-enable)、[组件适配](https://developer.huawei.com/consumer/cn/doc/harmonyOS-guides/arkts-immersive-light-sense-component-adaptation)、[常见问题](https://developer.huawei.com/consumer/cn/doc/HarmonyOS-guides/arkts-immersive-light-sense-faq)）规定：除指定弹窗、菜单、半模态及 Slider/Toggle/Select 外，通用容器的 `systemMaterial` 只在 `Navigation`/`NavDestination` 标题栏或 `barPosition=End` 的横向底部 `TabBar` 中生效；越界日志为 `Material inactive: out of scope. Use component in navigation title bar or Tabbar.`。本轮在 `pages/Index.ets` 恢复 `Navigation(host).title({ builder: workspace, height: '100%' }, { barStyle: BarStyle.STACK })` 作为作用域宿主，`entry/src/main/module.json5` 维持 `ohos.arkui.UIMaterial.state=enable`。因此既有 `GlassModifier` 在 API 26 支持设备上恢复；普通低版本不进入 API 26 分支，仍为实色。状态栏与底部导航条由全屏窗口和深色播放背景透出，系统栏图标颜色按亮暗切换。
-- 歌单详情不再使用原生 `pushPath` 或 `NavDestination` 标题栏包裹，而是 `pages/Index.ets` 的工作区根 `Stack` 内的 `playlistOverlay`；它覆盖迷你播放条与底栏、避让系统安全区，`animateTo` 驱动进入／退出，`PanGesture` 仅识别左缘起始向右的手势并在超过阈值时只关闭详情。这样不会挂起 `Navigation` 标题栏宿主中的材质节点。返回后调色板或筛选复位为全部歌曲（scope `0`），不再传入代表收藏的 `-1`。
+- 歌单详情不再使用原生 `pushPath` 或 `NavDestination` 标题栏包裹，而是 `pages/Index.ets` 的工作区根 `Stack` 内的 `playlistOverlay`；它覆盖迷你播放条与底栏、避让系统安全区，`animateTo` 驱动进入／退出，边缘返回由系统处理，应用通过 `onBackPress` 关闭详情。这样不会挂起 `Navigation` 标题栏宿主中的材质节点。返回后调色板或筛选复位为全部歌曲（scope `0`），不再传入代表收藏的 `-1`。
 - 内联歌词由 `PlayerPage.ets` 的 `lyricsOpen` 状态驱动，同一播放页内切换标题区、封面与歌词列表；`Text` 歌名使用 `TextOverflow.MARQUEE`（减少动态效果时保留静态截断）、艺人单行省略、控件整体上移，歌词列表使用已有的行定位和滚动。偏移与对齐入口在底部右侧，全部使用现有 `Menu`/`Button`，动画时长受 `reduced || saving` 门控。没有新增权限、依赖或数据库迁移。
 - 自动同名歌词：`lyrics/LyricsMatch.ets` 是纯匹配函数；`lyrics/LyricsStore.ets` 先检查 `sources.root_uri` 为音频上级目录的目录授权来源，再通过 TaskPool 的 `readFolderSidecar` 只读列举该目录、匹配同一主文件名、限制 512 KiB，并返回文本而非路径。已保存（手动/绑定/内嵌）→ 目录同名 → 兼容直连邻居授权的顺序保持向后兼容，失败静默为暂无歌词。单文件 URI 授权不触发目录枚举。
 

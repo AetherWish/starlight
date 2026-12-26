@@ -39,10 +39,10 @@ export class DetailBounds {
 export class DetailFlight {
   key: string
   title: string
-  cover: image.PixelMap
+  cover?: image.PixelMap
   destinationFont: number
 
-  constructor(key: string, title: string, cover: image.PixelMap, destinationFont: number) {
+  constructor(key: string, title: string, cover: image.PixelMap | undefined, destinationFont: number) {
     this.key = key
     this.title = title
     this.cover = cover

@@ -1,4 +1,4 @@
-# 架构与所有权（0.6.2）
+# 架构与所有权（0.6.3）
 
 LibraryViewModel 的 BrowseCache 对全部歌曲、艺人、专辑、文件夹、收藏各保留最近一页，分组详情与自建歌单详情共享一个槽位。按 Filter 和页码匹配，复用每页最多 50 项、总数、索引与翻页游标。歌单摘要单独记录加载状态，空结果也有效。关闭歌单详情不读取全部歌曲。写操作、扫描和恢复会使分页缓存失效。封面沿用 CoverLoader 的限额与独立副本，扫描和恢复时清理，过期解码不能回填。
 
@@ -78,8 +78,8 @@ Layout.ets 负责尺寸分派、封面预算和 Rhythm 参数。Index 按安全�
 ## 未发布 · 详情往返共享转场
 
 - 进入专辑或自建歌单详情时，`Index.startFlight()` 复制被点封面并在 310 ms 内把副本与标题从卡片位置移到详情目标；详情封面和标题在飞行期间隐藏，落位后用 80 ms 淡入真实节点。返回时 `startReturnFlight()` 从详情节点重建同一类临时画面，再由 `DetailBounds` 读取父列表恢复后的目标位置逆向往返。
-- 歌单／收藏的父列表一直在详情覆盖层下方，返回时将覆盖层透明度与共享元素位置同步动画；专辑详情会改变 `LibraryViewModel.filter`，因此先以 110 ms 淡出详情 chrome，再等待 `leaveGroup()` 从分页缓存恢复父列表，随后以 300 ms 将副本送回原专辑行。`LibraryPage.groupRow()` 与 `PlaylistPage` 的父项都按 `hiddenDetail` 隐藏落点，80 ms 交叉淡入后释放 `PixelMap`。
-- 左缘滑动继续按跟手位移把整个 `playlistOverlay` 滑出，达到阈值后直接清理状态；顶部返回、系统返回键与取消进入共用同一套幂等 guard。尺寸变化、播放器切换、页面销毁或提前触摸会按 `flightTicket` 废弃过期回调并释放快照；`reduced || saving` 不创建临时画面，直接恢复父页。
+- 歌单／收藏的父列表一直在详情覆盖层下方，返回时将覆盖层透明度与共享元素位置同步动画；专辑详情会改变 `LibraryViewModel.filter`，返回时直接复用缓存封面副本并调用 `leaveGroup()` 恢复父列表，跳过同步截图和淡出等待，随后以 300 ms 将副本送回原专辑行。`LibraryPage.groupRow()` 与 `PlaylistPage` 的父项都按 `hiddenDetail` 隐藏落点，80 ms 交叉淡入后释放 `PixelMap`。
+- 详情层不注册左缘滑动手势。顶部返回、系统返回键与取消进入共用同一套幂等 guard。尺寸变化、播放器切换、页面销毁或提前触摸会按 `flightTicket` 废弃过期回调并释放快照；`reduced || saving` 不创建临时画面，直接恢复父页。
 
 ## 0.6.1 · 索引与设置卡片
 
@@ -100,7 +100,7 @@ Index 在四页接收纵向滚动距离。`onDidScroll` 在内容向上移动（
 
 - 歌词不是独立路由或半模态。`PlayerViewModel.read(false)` 进入 `panel='lyrics'` 后，`PlayerPage` 用 `lyricsOpen` 在同一页切换紧凑标题栏与歌词区：顶部居中显示小号歌名与艺人，歌名超长循环滚动（减少动态效果时可静态省略），艺人超长单行省略；大封面、大标题及艺人隐藏，进度／切歌／功能控件整体上移，下半部显示歌词，右下角提供偏移与对齐按钮。再次点歌词通过过渡动画还原。歌词对齐与偏移是界面或既有 RDB 状态，不创建播放器。
 - `LyricsStore.load(uri)`：已存文本（手动选择优先，其次内嵌）→ 若来源记录表明音频位于已授权目录，则 TaskPool `readFolderSidecar` 只读列出该目录并以 `matchSidecarName` 匹配大小写不敏感的同一主文件名 `.lrc`/`.LRC`，再读至多 512 KiB 的 UTF-8；兼容直连音频的同名邻居回退。路径不跨目录、不写歌名、不落日志，单文件授权不枚举目录。`LyricsMatch.ets` 维持纯函数测试；没有新增 RDB 列或依赖。
-- 二级歌单详情：`PlaylistPage` 发出 `onOpenList`，`Index.openPlaylistDetail()` 设置 `showPlaylistDetail` 并在 `workspace()` 根 `Stack` 渲染避开安全区的全屏 `playlistOverlay`；进入／退出由 `animateTo` 与 `TransitionEffect.move+OPACITY` 驱动。`PanGesture` 只处理左缘开始向右的水平滑动，超过阈值时调用 `closePlaylistDetail()` 仅离开详情并回到歌单上级；底栏和迷你播放条由详情层真实遮盖而非销毁，返回后材质继续显示。返回复位筛选 scope `0`（全部歌曲）。
+- 二级歌单详情：`PlaylistPage` 发出 `onOpenList`，`Index.openPlaylistDetail()` 设置 `showPlaylistDetail` 并在 `workspace()` 根 `Stack` 渲染避开安全区的全屏 `playlistOverlay`；进入／退出由 `animateTo` 与 `TransitionEffect.move+OPACITY` 驱动。系统返回与顶部按钮共用 `closePlaylistDetail()`；底栏和迷你播放条由详情层真实遮盖而非销毁，返回后材质继续显示。返回复位筛选 scope `0`（全部歌曲）。
 
 ## 未发布 · 播放体验、更多面板与列表修正
 

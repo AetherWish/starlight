@@ -10,7 +10,7 @@ foreach ($item in @('AppScope','hvigor','hvigorfile.ts','oh-package.json5','oh-p
 }
 # The emulator fixture has its own bundle name. Never copy personal signing credentials.
 $profile = Get-Content -LiteralPath 'build-profile.json5' -Raw | ConvertFrom-Json
-$profile.app.signingConfigs = @()
+$profile.app | Add-Member -NotePropertyName signingConfigs -NotePropertyValue @() -Force
 foreach ($product in $profile.app.products) {
   $product.PSObject.Properties.Remove('signingConfig')
 }
@@ -20,6 +20,35 @@ try {
   $app = 'AppScope/app.json5'
   (Get-Content $app -Raw).Replace('com.aetherwish.starlight',('com.aetherwish.starlight.viewportprobe' + $Suffix)) | Set-Content $app
   $src = 'entry/src/main/ets'
+  # Keep backups inside this fixture. Exercise the real database export and
+  # staged restore without opening system share targets or personal files.
+  $local = "$src/music_library/LocalFile.ets"
+  $source = Get-Content $local -Raw
+  $start = $source.IndexOf('  async shareBackup(')
+  $end = $source.IndexOf('  private async shareFile(')
+  if ($start -lt 0 -or $end -le $start) { throw 'Missing backup adapter' }
+  $adapter = @'
+  private fixtureBackup: string = ''
+  async shareBackup(path: string): Promise<void> {
+    this.fixtureBackup = path
+  }
+  async pickBackup(): Promise<string> {
+    return this.fixtureBackup
+  }
+
+'@
+  ($source.Substring(0, $start) + $adapter + $source.Substring($end)) | Set-Content $local
+  # The maintenance fixture has no document grants. Accept only the 48
+  # generated sandbox tracks in this isolated copy, never arbitrary paths.
+  $store = "$src/database/Store.ets"
+  $check = @'
+        "WHERE uri NOT IN (WITH RECURSIVE fixture(i) AS (SELECT 1 UNION ALL SELECT i+1 FROM fixture WHERE i<48) " +
+        "SELECT ? || '/probe' || i || '.mp3' FROM fixture) LIMIT 1", [this.context.filesDir])
+'@
+  $storeCode = Get-Content $store -Raw
+  $guard = '        "WHERE uri NOT LIKE ''file://docs/%'' AND uri NOT LIKE ''file://media/%'' LIMIT 1")'
+  if (!$storeCode.Contains($guard)) { throw 'Missing snapshot location check' }
+  $storeCode.Replace($guard, $check) | Set-Content $store
   if ($DarkLarge) {
     $ability = "$src/application/EntryAbility.ets"
     $config = @'
@@ -33,11 +62,17 @@ try {
   $page = "$src/pages/Index.ets"
   $code = (Get-Content $page -Raw).Replace('@Entry','').Replace("@StorageProp('windowInsets')", 'private')
   $code = $code.Replace('struct Index {','struct ContentPane {')
+  # Moving @Entry to the viewport wrapper must preserve the app's Back callback.
+  $code = $code.Replace('  aboutToAppear(): void {', "  aboutToAppear(): void {`n    probeBack = () => this.onBackPress()")
+  $code = $code.Replace('  aboutToDisappear(): void {', "  aboutToDisappear(): void {`n    probeBack = () => false")
   $code + @'
+
+let probeBack: () => boolean = () => false
 
 @Entry
 @Component
 struct Index {
+  onBackPress(): boolean { return probeBack() }
   @State step: number = 0
   @State available: number = 340
   @State usableHeight: number = 700

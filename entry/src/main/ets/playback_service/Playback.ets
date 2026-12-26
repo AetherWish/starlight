@@ -1,7 +1,7 @@
 import { PlayOriginInfo } from './Origin'
 import { Settings } from '../settings/Settings'
 import { Filter } from '../database/Schema'
-import { fadeVolume, Edit, Mode, nextPosition, QueueRow, secondsLeft, TIMER_MAX_SECONDS } from './Policy'
+import { fadeVolume, Edit, Mode, nextMode, nextPosition, QueueRow, secondsLeft, TIMER_MAX_SECONDS } from './Policy'
 import { BusinessError } from '@kit.BasicServicesKit'
 import { common } from '@kit.AbilityKit'
 import { media } from '@kit.MediaKit'
@@ -85,7 +85,7 @@ export class Playback {
     lyrics?: LyricsStore) {
     this.settings = settings
     this.system = new SystemPlayback(context)
-    this.system.modeChanged = value => this.changeMode(value)
+    this.system.cycleMode = () => this.changeMode()
     this.system.heartChanged = id => this.heart(Number(id))
     this.source = source
     this.playlist = playlist
@@ -227,8 +227,10 @@ export class Playback {
     })
   }
 
-  changeMode(mode: Mode): Promise<void> {
+  changeMode(requested?: Mode): Promise<void> {
     return this.run(async () => {
+      // Resolve each system tap against the preceding serialized command.
+      const mode = requested ?? nextMode(this.data.mode)
       await this.resetStandby()
       this.data.mode = mode
       this.data.revision++

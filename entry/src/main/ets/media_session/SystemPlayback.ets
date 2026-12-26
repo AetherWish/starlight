@@ -12,7 +12,7 @@ const COVER_SIDE = 512
 // metadata, so notification and control-center controls never disappear while the
 // next engine is preparing.
 export class SystemPlayback {
-  modeChanged: (value: number) => void = () => {}
+  cycleMode: () => void = () => {}
   heartChanged: (id: string) => void = () => {}
   private asset: string = '0'
   private session?: avSession.AVSession
@@ -55,8 +55,8 @@ export class SystemPlayback {
       if (seek) {
         s.on('seek', seek)
       }
-      s.on('setLoopMode', value => {
-        if (this.session === s && value <= 3) { this.modeChanged(sessionMode(value)) }
+      s.on('setLoopMode', () => {
+        if (this.session === s) { this.cycleMode() }
       })
       s.on('toggleFavorite', id => {
         if (this.session === s && id === this.asset) { this.heartChanged(id) }

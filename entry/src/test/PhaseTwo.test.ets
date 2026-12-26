@@ -6,7 +6,7 @@ import { describe, expect, it } from '@ohos/hypium'
 import { Lrc, activeLine, detectLyricFormat, lineTimestamp, lrcText, lyricTextAt } from '../main/ets/lyrics/Lrc'
 import { backdropGlowColor, backdropLights, playerBackdropStops } from '../main/ets/feature_player/Backdrop'
 import { matchSidecarName } from '../main/ets/lyrics/LyricsMatch'
-import { QueueRow, dragQueueRows, queueRowKey, sessionMode, supportsModeList, fadeVolume, hiRes, Mode, nextPosition, secondsLeft, PlayOrigin } from '../main/ets/playback_service/Policy'
+import { QueueRow, dragQueueRows, queueRowKey, sessionMode, supportsModeList, fadeVolume, hiRes, Mode, nextMode, nextPosition, secondsLeft, PlayOrigin } from '../main/ets/playback_service/Policy'
 import { Filter, LibraryGroup, selection, titleIndex } from '../main/ets/database/Schema'
 import { titleKey } from '../main/ets/music_library/TitleKey'
 import { originFor } from '../main/ets/playback_service/Origin'
@@ -39,6 +39,12 @@ export default function phaseTwo(): void {
       expect(artistNames('甲 / 乙；甲、 丙 feat. 丁 & Eve').join('|')).assertEqual('甲|乙|丙|丁|Eve')
       expect(artistNames('AC/DC;A/B, C＆D').join('|')).assertEqual('AC/DC|A|B|C|D')
       expect(artistNames(' ; / ').length).assertEqual(0)
+    })
+    it('cycleSystemAndQueueModes', 0, () => {
+      expect(nextMode(Mode.Sequence)).assertEqual(Mode.RepeatAll)
+      expect(nextMode(Mode.RepeatAll)).assertEqual(Mode.RepeatOne)
+      expect(nextMode(Mode.RepeatOne)).assertEqual(Mode.Shuffle)
+      expect(nextMode(Mode.Shuffle)).assertEqual(Mode.Sequence)
     })
     it('systemModesAndApiGate', 0, () => {
       expect(sessionMode(Mode.RepeatOne)).assertEqual(1)
