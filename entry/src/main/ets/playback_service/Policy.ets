@@ -101,3 +101,7 @@ export function fadeVolume(ms: number, duration: number, interval: number = 900)
 export function hiRes(hz: number, bits: number): boolean {
   return hz >= 96000 && bits >= 24
 }
+
+export function momentOffset(start: number, lead: number, duration: number): number {
+  return Math.max(0, Math.min(duration - 1, Math.floor(start) - (lead === 3 || lead === 5 ? lead * 1000 : 0)))
+}

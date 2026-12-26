@@ -7,6 +7,7 @@ export interface IAudioEngine {
   open(uri: string): Promise<void>
   prepare(): Promise<void>
   seek(ms: number): void
+  confirmedSeek?(ms: number): Promise<number>
   play(): Promise<void>
   pause(): Promise<void>
   close(): Promise<void>
@@ -25,6 +26,7 @@ export class CodecInfo {
 }
 
 export class Engine implements IAudioEngine {
+  outputChanged: (devices: multimedia.audio.AudioDeviceDescriptors) => void = () => {}
   private player?: multimedia.media.AVPlayer
   private file?: fileIo.File
 
@@ -59,6 +61,9 @@ export class Engine implements IAudioEngine {
           this.state('error', 0)
         }
       })
+      p.on('seekDone', (actual: number) => {
+        if (this.player === p) { this.finishSeek?.(actual) }
+      })
       p.on('timeUpdate', (ms: number) => {
         if (this.player === p) {
           this.tick(ms)
@@ -76,8 +81,9 @@ export class Engine implements IAudioEngine {
       if (canIUse('SystemCapability.Multimedia.Audio.Core') &&
         canIUse('SystemCapability.Multimedia.Audio.Device')) {
         p.on('audioOutputDeviceChangeWithInfo', (event: multimedia.audio.AudioStreamDeviceChangeInfo) => {
-          if (this.player === p &&
-            event.changeReason === multimedia.audio.AudioStreamDeviceChangeReason.REASON_OLD_DEVICE_UNAVAILABLE) {
+          if (this.player !== p) { return }
+          this.outputChanged(event.devices)
+          if (event.changeReason === multimedia.audio.AudioStreamDeviceChangeReason.REASON_OLD_DEVICE_UNAVAILABLE) {
             this.interrupt()
           }
         })
@@ -99,11 +105,34 @@ export class Engine implements IAudioEngine {
     }
   }
 
+  private finishSeek?: (actual: number) => void
+
+  confirmedSeek(ms: number): Promise<number> {
+    return new Promise<number>((resolve, reject) => {
+      const p = this.player
+      if (!p || this.finishSeek || (p.state !== 'playing' && p.state !== 'paused' && p.state !== 'prepared')) {
+        reject(new Error('Cannot seek'))
+        return
+      }
+      const timer = setTimeout(() => {
+        this.finishSeek = undefined
+        reject(new Error('Seek timeout'))
+      }, 2500)
+      this.finishSeek = (actual: number) => {
+        clearTimeout(timer)
+        this.finishSeek = undefined
+        if (actual >= 0 && this.player === p) { resolve(actual) } else { reject(new Error('Seek failed')) }
+      }
+      try {
+        p.seek(ms)
+      } catch {
+        this.finishSeek(-1)
+      }
+    })
+  }
+
   seek(ms: number): void {
-    const player = this.player
-    if (player && (player.state === 'playing' || player.state === 'paused' || player.state === 'prepared')) {
-      player.seek(ms)
-    }
+    this.confirmedSeek(ms).catch(() => {})
   }
 
   volume(value: number): void {
@@ -213,6 +242,7 @@ export class Engine implements IAudioEngine {
   async close(): Promise<void> {
     const p = this.player
     const file = this.file
+    this.finishSeek?.(-1)
     this.player = undefined
     this.file = undefined
     try {

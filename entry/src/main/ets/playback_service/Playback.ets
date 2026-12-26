@@ -1,3 +1,5 @@
+import { fileIo } from '@kit.CoreFileKit'
+import { momentOffset } from './Policy'
 import { PlayOriginInfo } from './Origin'
 import { Settings } from '../settings/Settings'
 import { Filter } from '../database/Schema'
@@ -16,6 +18,7 @@ import { clampBand, clampGain, effectiveGainDb, EQ_BANDS_HZ, EQ_CUSTOM, EQ_PRESE
   parseTuning, presetBands, serializeTuning, TuningState } from '../audio_engine/Tuning'
 
 export class Snapshot {
+  outputDevice: string = ''
   artist: string = ''
   album: string = ''
   uri: string = ''
@@ -85,6 +88,7 @@ export class Playback {
     lyrics?: LyricsStore) {
     this.settings = settings
     this.system = new SystemPlayback(context)
+    this.system.outputChanged = () => { this.run(async () => { this.emit() }) }
     this.system.cycleMode = () => this.changeMode()
     this.system.heartChanged = id => this.heart(Number(id))
     this.source = source
@@ -161,6 +165,7 @@ export class Playback {
   }
 
   private emit(): void {
+    this.data.outputDevice = this.system.outputName()
     this.listeners.forEach(listener => listener(this.data))
   }
 
@@ -629,6 +634,60 @@ export class Playback {
     })
   }
 
+  private momentRequest: number = 0
+  private pendingOffset: number = -1
+
+  async playMoment(track: number, start: number, lead: number): Promise<boolean> {
+    const request = ++this.momentRequest
+    let ok = false
+    await this.run(async () => {
+      if (request !== this.momentRequest || !Number.isSafeInteger(start) || start < 0 || track <= 0) { return }
+      const engine = this.engine
+      if (engine && this.data.trackId === track && this.data.state !== 'completed' && this.data.state !== 'error') {
+        if (this.data.state === 'loading') {
+          this.pendingOffset = momentOffset(start, lead, Number.MAX_SAFE_INTEGER)
+          this.pausedStart = false
+          ok = true
+          return
+        }
+        if (this.data.state !== 'playing' && this.data.state !== 'paused') { return }
+        await this.resetStandby()
+        const target = momentOffset(start, lead, this.data.duration)
+        const actual = await this.seekEngine(engine, target)
+        if (request !== this.momentRequest || engine !== this.engine || track !== this.data.trackId) { return }
+        this.data.position = actual
+        this.updateVolume()
+        this.emit()
+        this.applyLyric()
+        if (this.data.state === 'paused') { await engine.play() }
+        await this.checkpoint()
+        await this.sync()
+        ok = true
+        return
+      }
+      if (!this.playlist.momentEntry) { return }
+      let item: QueueItem
+      try {
+        item = await this.playlist.momentEntry(track, this.data.entry, async (root, uri) => {
+          await this.source.activate(root).catch(() => {})
+          const file = await fileIo.open(uri, fileIo.OpenMode.READ_ONLY)
+          await fileIo.close(file)
+          return request === this.momentRequest
+        })
+      } catch { return }
+      if (request !== this.momentRequest || item.trackId !== track) { return }
+      await this.load(item.uri, false, item, false, momentOffset(start, lead, Number.MAX_SAFE_INTEGER))
+      ok = true
+    })
+    return ok || request !== this.momentRequest
+  }
+
+  private async seekEngine(engine: IAudioEngine, ms: number): Promise<number> {
+    if (engine.confirmedSeek) { return engine.confirmedSeek(ms) }
+    engine.seek(ms)
+    return ms
+  }
+
   seek(ms: number, expected: IAudioEngine | undefined = this.engine): void {
     this.run(async () => {
       if (!expected || expected !== this.engine ||
@@ -636,8 +695,7 @@ export class Playback {
         return
       }
       const value = Math.min(this.data.duration, Math.max(0, Math.floor(ms)))
-      expected.seek(value)
-      this.data.position = value
+      this.data.position = await this.seekEngine(expected, value)
       this.updateVolume()
       this.emit()
       this.applyLyric()
@@ -736,7 +794,7 @@ export class Playback {
     this.run(async () => this.load(await this.source.restore(), true))
   }
 
-  private async load(uri: string, restored: boolean, item?: QueueItem, paused: boolean = false): Promise<void> {
+  private async load(uri: string, restored: boolean, item?: QueueItem, paused: boolean = false, moment: number = -1): Promise<void> {
     await this.checkpoint()
     await this.releaseEngine()
     if (this.waitingFinish) {
@@ -747,6 +805,7 @@ export class Playback {
     if (item) {
       await this.playlist.consumeNext?.(item.id).catch(() => {})
     }
+    this.pendingOffset = moment
     this.pausedStart = paused
     this.counted = false
     this.lastSave = Date.now()
@@ -932,6 +991,13 @@ export class Playback {
       this.emit()
       this.applyLyric()
     }, () => this.control(false, engine, true))
+    engine.outputChanged = devices => {
+      this.run(async () => {
+        if (this.engine !== engine) { return }
+        this.system.updateRoute(devices)
+        this.emit()
+      })
+    }
     return engine
   }
 
@@ -944,11 +1010,10 @@ export class Playback {
       const item = this.current
       this.data.saved = item ? item.saved : restored || await this.source.remember(uri)
       if (item) {
-        const offset = resumeAt(item.elapsed, this.data.duration)
-        if (offset > 0) {
-          engine.seek(offset)
-        }
-        this.data.position = offset
+        const offset = this.pendingOffset >= 0 ? momentOffset(this.pendingOffset, 0, this.data.duration) :
+          resumeAt(item.elapsed, this.data.duration)
+        this.pendingOffset = -1
+        this.data.position = offset > 0 ? await this.seekEngine(engine, offset) : 0
         await this.checkpoint()
       }
       try {

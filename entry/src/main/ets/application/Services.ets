@@ -1,3 +1,4 @@
+import { JournalRepository } from '../feature_journal/JournalRepository'
 import { registerCoverAccess } from '../media_session/CoverLoader'
 import { ViewportMemory } from '../adaptive_layout/Layout'
 import { Collections } from '../feature_playlist/Collections'
@@ -43,7 +44,8 @@ export class Services {
     })
     const lyrics = new LyricsStore(context, this.db)
     this.playback = new Playback(context, source, repo, settings, lyrics)
-    this.player = new PlayerViewModel(this.playback, lyrics)
+    this.player = new PlayerViewModel(this.playback, lyrics, new JournalRepository(this.db))
+    this.db.onRestored = () => { this.player.journal.reset() }
     this.library = new LibraryViewModel(repo, source, new Importer(source, repo, new Reader()), new Collections(this.db), this.db, this.playback)
   }
 

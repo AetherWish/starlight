@@ -2,10 +2,10 @@ import { artistNames } from '../music_library/Artists'
 import { common } from '@kit.AbilityKit'
 import { fileIo } from '@kit.CoreFileKit'
 import { relationalStore as rdb } from '@kit.ArkData'
-import { V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15 } from './Schema'
+import { V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19 } from './Schema'
 import { titleKey } from '../music_library/TitleKey'
 
-const MIGRATIONS: string[][] = [V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15]
+const MIGRATIONS: string[][] = [V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19]
 
 export async function transaction<T>(db: rdb.RdbStore, work: () => Promise<T>): Promise<T> {
   try {
@@ -149,6 +149,7 @@ export class Store {
     return result
   }
 
+  onRestored?: () => void
   private staged: string = ''
 
   private backupPath(name: string): string {
@@ -275,6 +276,7 @@ export class Store {
         await backfillLibraryKeys(db)
         await this.checkSnapshot(db)
         await db.executeSql("UPDATE scan_tasks SET state='interrupted' WHERE state='running'")
+        this.onRestored?.()
       } catch (error) {
         await db.restore('rollback.db')
         throw error as Error

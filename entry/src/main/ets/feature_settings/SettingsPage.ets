@@ -166,7 +166,7 @@ export struct SettingsPage {
       .constraintSize({ minHeight: this.compact ? 48 : 56 })
       .padding({ left: 8, right: 8, top: 7, bottom: 7 })
       .borderRadius(16)
-      .attributeModifier(new GlassModifier(GlassDepth.Regular, true, $r('app.color.glass_tint')))
+      .attributeModifier(new GlassModifier(GlassDepth.Regular, false, $r('app.color.glass_tint'), true, false))
       .opacity(enabled ? 1 : 0.48)
       .onClick(() => {
         if (enabled) {

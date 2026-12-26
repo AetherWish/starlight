@@ -1,3 +1,4 @@
+import { MomentTimeline, MomentNotice } from '../feature_journal/MomentTimeline'
 import { artistNames } from '../music_library/Artists'
 import { fileUri } from '@kit.CoreFileKit'
 import { pasteboard } from '@kit.BasicServicesKit'
@@ -11,7 +12,7 @@ import { bandLabel, EQ_BANDS_HZ, presetBands, signedDb } from '../audio_engine/T
 import { AppIcon } from '../common/AppIcon'
 import { applySheetMaterial, glassEnabled } from '../common/Immersive'
 import { lineTimestamp, LyricLine } from '../lyrics/Lrc'
-import { hiRes, Mode, parseTimerMinutes, PlayOrigin } from '../playback_service/Policy'
+import { Mode, parseTimerMinutes, PlayOrigin } from '../playback_service/Policy'
 import { Artwork } from './Artwork'
 import { CoverViewer } from './CoverViewer'
 import { PlayerBackdrop } from './PlayerBackdrop'
@@ -522,6 +523,7 @@ export struct PlayerPage {
   }
 
   private openMorePage(page: string): void {
+    if (page === 'journal') { this.showInfo = false; this.player.journal.showTrack(); return }
     if (page === 'counts') { this.showCounts(); return }
     if (page === 'share') { this.shareAudio(); return }
     if (page === 'album') { this.showInfo = false; this.morePage = ''; this.onAlbum(); return }
@@ -820,8 +822,8 @@ export struct PlayerPage {
     Row({ space: 10 }) {
       AppIcon({ glyph: $r('sys.symbol.cast_smartscreen'), iconSize: 20, tint: accentText(this.activePalette) })
       Text($r('app.string.cast_title')).fontSize(14).fontWeight(FontWeight.Medium).fontColor($r('app.color.ink'))
-      Blank()
-      Text($r('app.string.cast_system_hint')).fontSize(11).fontColor($r('app.color.muted'))
+      Text(this.player.outputDevice || $r('app.string.cast_choose')).fontSize(12).fontColor($r('app.color.muted'))
+        .layoutWeight(1).textAlign(TextAlign.End).maxLines(1).textOverflow({ overflow: TextOverflow.Ellipsis })
       AppIcon({ glyph: $r('sys.symbol.chevron_right'), iconSize: 16, tint: $r('app.color.muted') })
     }.width('100%').height(52).padding({ left: 14, right: 12 })
     .backgroundColor($r('app.color.plate')).borderRadius(16)
@@ -957,6 +959,7 @@ export struct PlayerPage {
                 .width('100%').lineHeight(16)
             }.width('100%').opacity(0.5)
           }
+          this.optionRow($r('sys.symbol.book_pages'), $r('app.string.journal_view'), 'moreJournal', 'journal')
           this.optionRow($r('sys.symbol.info_circle'), $r('app.string.song_info'), 'moreInfo', 'info')
           if (this.player.trackId && this.player.album.trim()) {
             this.optionRow($r('sys.symbol.music_note_list'), $r('app.string.view_album'), 'moreAlbum', 'album')
@@ -1082,28 +1085,33 @@ export struct PlayerPage {
   @Builder
   deckBody() {
         Column({ space: 1 }) {
-          Slider({ value: this.dragging >= 0 ? this.dragging : this.player.position,
-            min: 0, max: Math.max(1, this.player.duration), step: 1 })
-            .id('progress').width('100%')
-            .onTouchIntercept(() => {
-              this.seekTouch = true
-              return HitTestMode.Default
-            })
-            .trackThickness(6).trackColor('#45FFFFFF').selectedColor(Color.White).blockColor(Color.White)
-            .enabled(this.player.state !== 'completed' && this.player.duration > 0)
-            .accessibilityText($r('app.string.seek'))
-            .onChange((value: number, mode: SliderChangeMode) => {
-              if (mode === SliderChangeMode.End || mode === SliderChangeMode.Click) {
-                this.player.seek(value)
-                this.dragging = -1
-              } else {
-                this.dragging = value
-              }
-            })
+          Stack() {
+            Slider({ value: this.dragging >= 0 ? this.dragging : this.player.position,
+              min: 0, max: Math.max(1, this.player.duration), step: 1 })
+              .id('progress').width('100%')
+              .onTouchIntercept(() => {
+                this.seekTouch = true
+                return HitTestMode.Default
+              })
+              .trackThickness(6).trackColor('#45FFFFFF').selectedColor(Color.White).blockColor(Color.White)
+              .enabled(this.player.state !== 'completed' && this.player.duration > 0)
+              .accessibilityText($r('app.string.seek'))
+              .onChange((value: number, mode: SliderChangeMode) => {
+                if (mode === SliderChangeMode.End || mode === SliderChangeMode.Click) {
+                  this.player.seek(value)
+                  this.dragging = -1
+                } else {
+                  this.dragging = value
+                }
+              })
+            MomentTimeline({ vm: this.player.journal, player: this.player, ticksOnly: true })
+              .width('94%').hitTestBehavior(HitTestMode.None)
+          }.width('100%')
           Row() {
             Text(clockText(this.dragging >= 0 ? this.dragging : this.player.position)).id('elapsed')
               .fontSize(11).fontColor('#DAFFFFFF')
-            Blank()
+            MomentTimeline({ vm: this.player.journal, player: this.player,
+              glass: this.glass() }).layoutWeight(1)
             Text(clockText(this.player.duration)).fontSize(11).fontColor('#DAFFFFFF')
           }.width('100%').padding({ left: 6, right: 6 })
         }.width('100%').padding({ top: 0, bottom: 1 })
@@ -1217,15 +1225,7 @@ export struct PlayerPage {
           .onClick(() => this.toggleInfo())
         }.width('100%')
 
-        Row({ space: 6 }) {
-          Text((hiRes(this.player.details.sampleRate, this.player.details.sampleDepth) ? 'Hi-Res · ' : '') +
-            rateText(this.player.details.sampleRate) + ' · ' + depthText(this.player.details.sampleDepth) +
-            ' · ' + bitrateText(this.player.details.bitrate)).fontSize(11).fontColor('#DAFFFFFF').maxLines(1)
-            .flexShrink(1).textOverflow({ overflow: TextOverflow.Ellipsis })
-          if (this.player.fading) {
-            Text($r('app.string.fading_now')).fontSize(11).fontColor(Color.White).maxLines(1)
-          }
-        }.width('100%').justifyContent(FlexAlign.Center)
+        MomentNotice({ still: this.reduced || this.saving, vm: this.player.journal, player: this.player, glass: this.glass() })
   }
 
   @Builder
@@ -1399,6 +1399,9 @@ export struct PlayerPage {
       y: !this.manualLyric && this.activeIndex === index ? 1.025 : 1
     })
     .animation({ duration: this.reduced || this.saving ? 0 : 180, curve: Curve.EaseOut })
+    .gesture(LongPressGesture().onAction(() => {
+      this.player.journal.mark(this.player, true, Math.max(0, line.time - this.player.offset))
+    }))
     .onClick(() => {
       this.clearLyricIdle()
       this.manualLyric = false

@@ -1,5 +1,5 @@
 # Build an isolated ArkUI viewport probe. No device install or production data access.
-param([switch]$DarkLarge, [switch]$Features, [switch]$SessionProbe, [switch]$ImportProbe, [switch]$Playlists, [switch]$SongGroups, [switch]$QueueDrag, [ValidatePattern('^[a-z0-9]*$')][string]$Suffix='')
+param([switch]$DarkLarge, [switch]$EnglishLight, [ValidateSet('1.3','1.5','2')][string]$FontScale='1.3', [switch]$Features, [switch]$SessionProbe, [switch]$ImportProbe, [switch]$Playlists, [switch]$SongGroups, [switch]$QueueDrag, [ValidatePattern('^[a-z0-9]*$')][string]$Suffix='')
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
 $dir = Join-Path $root 'entry/build/viewport-probe'
@@ -49,7 +49,7 @@ try {
   $guard = '        "WHERE uri NOT LIKE ''file://docs/%'' AND uri NOT LIKE ''file://media/%'' LIMIT 1")'
   if (!$storeCode.Contains($guard)) { throw 'Missing snapshot location check' }
   $storeCode.Replace($guard, $check) | Set-Content $store
-  if ($DarkLarge) {
+  if ($DarkLarge -or $EnglishLight) {
     $ability = "$src/application/EntryAbility.ets"
     $config = @'
   onCreate(): void {
@@ -57,6 +57,10 @@ try {
     application.setColorMode(ConfigurationConstant.ColorMode.COLOR_MODE_DARK)
     try { application.setFontSizeScale(1.3) } catch { throw new Error('Font scale unavailable') }
 '@
+    if ($EnglishLight) {
+      $config = $config.Replace('COLOR_MODE_DARK','COLOR_MODE_LIGHT').Replace('    try { application.setFontSizeScale', "    application.setLanguage('en-US')`n    try { application.setFontSizeScale")
+    }
+    $config = $config.Replace('setFontSizeScale(1.3)', "setFontSizeScale($FontScale)")
     (Get-Content $ability -Raw).Replace('import { UIAbility }','import { UIAbility, ConfigurationConstant }').Replace('  onCreate(): void {',$config) | Set-Content $ability
   }
   $page = "$src/pages/Index.ets"
@@ -76,8 +80,8 @@ struct Index {
   @State step: number = 0
   @State available: number = 340
   @State usableHeight: number = 700
-  private widths: number[] = [374,440,440,326,711,939,740,374]
-  private heights: number[] = [827,744,707,326,798,664,359,827]
+  private widths: number[] = [374,440,440,326,711,939,740,374,280,360,480,720,800,1200]
+  private heights: number[] = [827,744,707,326,798,664,359,827,280,800,800,780,360,800]
 
   private ratio(): number {
     return Math.min(1, this.available / this.widths[this.step], this.usableHeight / this.heights[this.step])

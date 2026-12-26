@@ -343,3 +343,35 @@ export const ITEM = 'SELECT q.id,q.position,t.uri,t.title,s.root_uri,s.persisten
   'FROM playback_queue q JOIN tracks t ON t.id=q.track_id ' +
   'JOIN sources s ON s.id=t.source_id LEFT JOIN albums a ON a.id=t.album_id WHERE '
 export const CHECKPOINT = 'INSERT OR REPLACE INTO playback_state(slot,entry_id,position_ms,origin_kind,origin_name) VALUES(1,?,?,?,?)'
+
+export const V16: string[] = [
+  'CREATE TABLE moments(id INTEGER PRIMARY KEY AUTOINCREMENT, track_id INTEGER NOT NULL REFERENCES tracks(id), ' +
+  'start_ms INTEGER NOT NULL CHECK(start_ms>=0), end_ms INTEGER CHECK(end_ms>start_ms), ' +
+  'title TEXT NOT NULL, note TEXT NOT NULL, color INTEGER NOT NULL CHECK(color BETWEEN 0 AND 3), ' +
+  'created INTEGER NOT NULL, modified INTEGER NOT NULL)',
+  'CREATE INDEX moment_time ON moments(track_id,start_ms,id)'
+]
+
+export const V17: string[] = [
+  'CREATE TABLE journal_groups(id INTEGER PRIMARY KEY AUTOINCREMENT, kind INTEGER NOT NULL CHECK(kind IN (0,1)), ' +
+  'name TEXT NOT NULL COLLATE NOCASE, rank INTEGER NOT NULL, UNIQUE(kind,name))',
+  'CREATE TABLE moment_groups(group_id INTEGER NOT NULL REFERENCES journal_groups(id) ON DELETE CASCADE, ' +
+  'moment_id INTEGER NOT NULL REFERENCES moments(id) ON DELETE CASCADE, PRIMARY KEY(group_id,moment_id))',
+  'CREATE INDEX by_moment ON moment_groups(moment_id,group_id)',
+  'CREATE INDEX recent_moments ON moments(created,id)',
+  'CREATE INDEX updated_moments ON moments(modified,id)'
+]
+
+export const V18: string[] = [
+  'CREATE TABLE moment_links(a INTEGER NOT NULL REFERENCES moments(id) ON DELETE CASCADE, ' +
+  'b INTEGER NOT NULL REFERENCES moments(id) ON DELETE CASCADE, CHECK(a<b), PRIMARY KEY(a,b))',
+  'CREATE INDEX reverse_link ON moment_links(b,a)'
+]
+
+export const MOMENT_ENTRY = 'SELECT id FROM playback_queue WHERE track_id=? ORDER BY ' +
+  'CASE WHEN id=? THEN 0 WHEN position>? THEN 1 ELSE 2 END,position,id LIMIT 1'
+
+export const V19: string[] = [
+  'ALTER TABLE moments ADD COLUMN has_color INTEGER NOT NULL DEFAULT 1 CHECK(has_color IN (0,1))',
+  'ALTER TABLE moments ADD COLUMN mood INTEGER NOT NULL DEFAULT 0 CHECK(mood BETWEEN 0 AND 8)'
+]

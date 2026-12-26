@@ -1,3 +1,4 @@
+import { CreatePlaylistRow } from './CreatePlaylistRow'
 import { onAccent, accent, accentText, soft } from '../common/Palette'
 import { AppIcon } from '../common/AppIcon'
 import { glassEnabled } from '../common/Immersive'
@@ -195,6 +196,21 @@ export struct SongManager {
     .borderRadius(20).border({ width: 1, color: $r('app.color.line') })
   }
 
+  private async createPlaylist(name: string): Promise<void> {
+    if (this.working || this.model.busy) { return }
+    const batch = this.batchIds.length > 0
+    const ids = batch ? this.batchIds.slice() : [this.model.selected.id]
+    this.working = true
+    const created = await this.model.createWithTracks(name, ids)
+    this.working = false
+    if (!created) { return }
+    if (batch) { this.model.endSelection() }
+    this.onClose()
+    try {
+      this.getUIContext().getPromptAction().showToast({ message: $r('app.string.added_to_playlist') })
+    } catch {}
+  }
+
   @Builder
   playlistList() {
     Column({ space: 6 }) {
@@ -202,6 +218,8 @@ export struct SongManager {
         Text($r('app.string.my_playlists')).fontSize(15).fontWeight(FontWeight.Bold).fontColor($r('app.color.ink')).layoutWeight(1)
         Text($r('app.string.add_list')).fontSize(11).fontColor($r('app.color.muted'))
       }.width('100%').padding({ left: 4, right: 4, top: 4 })
+      CreatePlaylistRow({ glass: this.glass(), busy: this.model.busy || this.working,
+        onCreate: (name: string) => { this.createPlaylist(name) } })
       if (this.model.lists.length === 0) {
         Text($r('app.string.no_playlists')).fontSize(12).fontColor($r('app.color.muted'))
           .padding({ left: 4, right: 4, top: 8, bottom: 8 }).width('100%')

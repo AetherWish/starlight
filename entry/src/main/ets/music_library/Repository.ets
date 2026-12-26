@@ -1,3 +1,4 @@
+import { MOMENT_ENTRY } from '../database/Schema'
 import { PlayOriginInfo } from '../playback_service/Origin'
 import { periodStart } from '../feature_stats/Periods'
 import { relationalStore as rdb } from '@kit.ArkData'
@@ -34,6 +35,7 @@ export interface IPlaybackQueue {
   shuffle?(): Promise<void>
   reorder?(entry: number, position: number, current: number): Promise<QueueItem>
   removeMany?(entries: number[], current: number): Promise<QueueItem | undefined>
+  momentEntry?(track: number, current: number, verify: (root: string, uri: string) => Promise<boolean>): Promise<QueueItem>
   byId?(entry: number): Promise<QueueItem>
   clear?(): Promise<void>
   consumeNext?(entry: number): Promise<void>
@@ -265,6 +267,7 @@ export class Repository implements IMusicRepository, IPlaybackQueue {
           'AND NOT EXISTS(SELECT 1 FROM playback_queue WHERE track_id=tracks.id) ' +
           'AND NOT EXISTS(SELECT 1 FROM playlist_tracks WHERE track_id=tracks.id) ' +
           'AND NOT EXISTS(SELECT 1 FROM play_history WHERE track_id=tracks.id) ' +
+          'AND NOT EXISTS(SELECT 1 FROM moments WHERE track_id=tracks.id) ' +
           'AND NOT EXISTS(SELECT 1 FROM lyrics WHERE track_id=tracks.id)'
         await db.executeSql('DELETE FROM track_artists WHERE track_id IN (' + removable + ')', [id])
         await db.executeSql('DELETE FROM tracks WHERE id IN (' + removable + ')', [id])
@@ -453,6 +456,31 @@ export class Repository implements IMusicRepository, IPlaybackQueue {
       scan.failed += failures
       scan.duplicates += repeats
       scan.temporary += temporary
+    })
+  }
+
+  momentEntry(track: number, current: number, verify: (root: string, uri: string) => Promise<boolean>): Promise<QueueItem> {
+    return this.store.run<QueueItem>(async db => {
+      const rows = await db.querySql('SELECT s.root_uri,t.uri FROM tracks t JOIN sources s ON t.source_id=s.id ' +
+        'WHERE t.id=? AND t.in_library=1', [track])
+      let root = ''
+      let uri = ''
+      try {
+        if (!rows.goToFirstRow()) { throw new Error('Missing track') }
+        root = rows.getString(0)
+        uri = rows.getString(1)
+      } finally { rows.close() }
+      if (!await verify(root, uri)) { throw new Error('Unavailable') }
+      const pos = await scalar(db, 'SELECT position FROM playback_queue WHERE id=?', [current])
+      const found = await scalar(db, MOMENT_ENTRY, [track, current, pos])
+      if (found) { return readItem(db, 'q.id=?', found) }
+      await transaction<void>(db, async () => {
+        await db.executeSql('UPDATE playback_queue SET position=-position WHERE position>?', [pos])
+        await db.executeSql('UPDATE playback_queue SET position=1-position WHERE position<0')
+        await db.executeSql('INSERT INTO playback_queue(track_id,position,shuffle_rank) VALUES(?,?,random())',
+          [track, pos + 1])
+      })
+      return readItem(db, 'q.position=?', pos + 1)
     })
   }
 

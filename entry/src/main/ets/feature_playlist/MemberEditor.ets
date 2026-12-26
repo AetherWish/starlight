@@ -1,3 +1,4 @@
+import { SelectionBrush, paintIds } from '../common/SelectionBrush'
 import { LibraryViewModel } from '../feature_library/LibraryViewModel'
 import { Track } from '../music_library/Models'
 import { AppIcon } from '../common/AppIcon'
@@ -6,11 +7,13 @@ import { dragOrder } from './PlaylistTools'
 
 @Component
 export struct MemberEditor {
+  private brush: SelectionBrush = new SelectionBrush()
   @ObjectLink model: LibraryViewModel
   @Prop bottomClearance: number = 0
   @StorageProp('activePalette') activePalette: number = 0
   @State songs: Track[] = []
   @State selected: number[] = []
+  private scroller: Scroller = new Scroller()
   private slots: number[] = []
 
   aboutToAppear(): void { this.sync() }
@@ -85,11 +88,15 @@ export struct MemberEditor {
       }.width('100%')
       Text(this.model.status === 'error' ? $r('app.string.library_error') : $r('app.string.drag_hint'))
         .width('100%').fontSize(12).fontColor($r('app.color.muted'))
-      List({ space: 5 }) {
+      List({ scroller: this.scroller, space: 5 }) {
         ForEach(this.songs, (song: Track) => {
           ListItem() {
             Row({ space: 10 }) {
-              Checkbox().select(this.selected.includes(song.memberId)).selectedColor(accent(this.activePalette))
+              Checkbox().onTouch((event: TouchEvent) => {
+                if (event.type === TouchType.Down) {
+                  this.brush.arm(event, this.songs.findIndex(item => item.memberId === song.memberId), this.selected.includes(song.memberId))
+                }
+              }).select(this.selected.includes(song.memberId)).selectedColor(accent(this.activePalette))
                 .onChange((value: boolean) => {
                   if (value !== this.selected.includes(song.memberId)) { this.toggle(song.memberId) }
                 })
@@ -108,6 +115,20 @@ export struct MemberEditor {
           Row().width('100%').height(this.bottomClearance + 8)
         }
       }.layoutWeight(1).width('100%')
+        .onAreaChange((_old: Area, area: Area) => this.brush.resize(area))
+        .onDisAppear(() => this.brush.stop())
+        .onTouch((event: TouchEvent) => this.brush.release(event))
+        .onGestureJudgeBegin((info: GestureInfo) => this.brush.judge(info))
+        .priorityGesture(PanGesture({ direction: PanDirection.Vertical, distance: 5 }).tag('brush')
+          .onActionStart((event: GestureEvent) => this.brush.begin(event, this.scroller,
+          this.songs.length, 0, this.bottomClearance, (from: number, to: number, checked: boolean) => {
+            if (this.model.busy) { this.brush.stop(); return }
+            const ids = this.songs.slice(Math.min(from, to), Math.max(from, to) + 1).map(item => item.memberId)
+            this.selected = paintIds(this.selected, ids, checked)
+          }))
+          .onActionUpdate((event: GestureEvent) => this.brush.move(event))
+          .onActionEnd(() => this.brush.stop())
+          .onActionCancel(() => this.brush.stop()))
       if (this.model.page > 1 || this.model.more) {
         Row() {
           Button($r('app.string.back_page')).fontSize(13).enabled(this.model.page > 1)

@@ -1,3 +1,4 @@
+import { SelectionBrush, paintIds } from '../common/SelectionBrush'
 import { image } from '@kit.ImageKit'
 import { MemberEditor } from './MemberEditor'
 import { choosePhoto, encodeSquare, SavedCover } from './PlaylistCover'
@@ -18,6 +19,7 @@ const CLOSELISTS_ID: string = 'closeLists'
 
 @Component
 export struct PlaylistPage {
+  private brush: SelectionBrush = new SelectionBrush()
   @StorageProp('activePalette') activePalette: number = 0
   onTravel: (dy: number) => void = () => {}
   @ObjectLink model: LibraryViewModel
@@ -95,6 +97,7 @@ export struct PlaylistPage {
   }
 
   onFavorites: () => void = () => {}
+  private overviewScroller: Scroller = new Scroller()
   private listScroller: Scroller = new Scroller()
 
   private glass(): boolean {
@@ -567,7 +570,7 @@ export struct PlaylistPage {
       .id('list-' + list.id).width('100%').constraintSize({ minHeight: this.compact ? 78 : 94 })
       .padding({ left: this.compact ? 8 : 10, right: this.compact ? 4 : 6, top: 6, bottom: 6 })
       .borderRadius(this.compact ? 18 : 22)
-      .attributeModifier(new GlassModifier(GlassDepth.Regular, true, $r('app.color.glass_tint')))
+      .attributeModifier(new GlassModifier(GlassDepth.Regular, false, $r('app.color.glass_tint'), true, false))
       .onClick(() => this.openList(list))
     } else {
       Row({ space: this.compact ? 10 : 13 }) {
@@ -781,7 +784,7 @@ export struct PlaylistPage {
           .onChange((value: string) => { this.listQuery = value })
       }
       if (this.batch) { this.batchBar() }
-      List({ space: 10 }) {
+      List({ scroller: this.overviewScroller, space: 10 }) {
         if (!this.batch && !this.listQuery.trim()) {
           ListItem() {
             FavoriteCard({ model: this.model, revision: this.model.favoriteRevision, compact: this.compact,
@@ -792,7 +795,11 @@ export struct PlaylistPage {
           ForEach(this.model.lists, (list: Playlist) => {
             ListItem() {
               Row({ space: 12 }) {
-                Checkbox().select(this.chosen.includes(list.id)).selectedColor(accent(this.activePalette))
+                Checkbox().onTouch((event: TouchEvent) => {
+                  if (event.type === TouchType.Down) {
+                    this.brush.arm(event, this.model.lists.findIndex(item => item.id === list.id), this.chosen.includes(list.id))
+                  }
+                }).select(this.chosen.includes(list.id)).selectedColor(accent(this.activePalette))
                   .onChange((value: boolean) => { if (value !== this.chosen.includes(list.id)) { this.toggle(list.id) } })
                 Text(list.name).fontSize(16).fontColor($r('app.color.ink')).layoutWeight(1).maxLines(2)
                 Text($r('app.string.num_songs', list.count)).fontSize(12).fontColor($r('app.color.muted'))
@@ -820,9 +827,23 @@ export struct PlaylistPage {
         }
         ListItem() {
           Text($r('app.string.list_total', this.visibleLists().length)).fontSize(12).fontColor($r('app.color.muted'))
-            .width('100%').textAlign(TextAlign.Center).padding({ left: 12, right: 12, top: 12, bottom: 12 + this.bottomClearance })
+            .width('100%').textAlign(TextAlign.Center).padding({ left: 12, right: 12, top: 16, bottom: 96 + this.bottomClearance })
         }
       }.width('100%').layoutWeight(1).scrollBar(BarState.Off)
+        .onAreaChange((_old: Area, area: Area) => this.brush.resize(area))
+        .onDisAppear(() => this.brush.stop())
+        .onTouch((event: TouchEvent) => this.brush.release(event))
+        .onGestureJudgeBegin((info: GestureInfo) => this.brush.judge(info))
+        .priorityGesture(PanGesture({ direction: PanDirection.Vertical, distance: 5 }).tag('brush')
+          .onActionStart((event: GestureEvent) => this.brush.begin(event, this.overviewScroller,
+          this.model.lists.length, 0, this.bottomClearance, (from: number, to: number, checked: boolean) => {
+            if (!this.batch || this.model.busy) { this.brush.stop(); return }
+            const ids = this.model.lists.slice(Math.min(from, to), Math.max(from, to) + 1).map(item => item.id)
+            this.chosen = paintIds(this.chosen, ids, checked)
+          }))
+          .onActionUpdate((event: GestureEvent) => this.brush.move(event))
+          .onActionEnd(() => this.brush.stop())
+          .onActionCancel(() => this.brush.stop()))
         .onDidScroll((dy: number) => this.onTravel(dy)).edgeEffect(EdgeEffect.Spring)
       if (this.model.status === 'error') {
         Text($r('app.string.library_error')).fontSize(12).fontColor(accentText(this.activePalette))

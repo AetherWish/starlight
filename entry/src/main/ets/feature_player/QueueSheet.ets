@@ -1,3 +1,5 @@
+import { CreatePlaylistRow } from '../feature_playlist/CreatePlaylistRow'
+import { SelectionBrush } from '../common/SelectionBrush'
 import { onAccent, accent, accentText, soft } from '../common/Palette'
 import { AppIcon } from '../common/AppIcon'
 import { glassEnabled } from '../common/Immersive'
@@ -10,6 +12,7 @@ const CLEAR_RED: string = '#E5484D'
 
 @Component
 export struct QueueSheet {
+  private brush: SelectionBrush = new SelectionBrush()
   @StorageProp('activePalette') activePalette: number = 0
   @ObjectLink player: PlayerViewModel
   @ObjectLink model: LibraryViewModel
@@ -349,7 +352,7 @@ export struct QueueSheet {
     this.choosingPlaylist = true
   }
 
-  private async addToPlaylist(list: Playlist): Promise<void> {
+  private async addToPlaylist(list?: Playlist, name: string = ''): Promise<void> {
     if (this.working) {
       return
     }
@@ -359,7 +362,7 @@ export struct QueueSheet {
     }
     this.working = true
     this.localError = false
-    const ok = await this.model.addTracksToPlaylist(list.id, ids)
+    const ok = list ? await this.model.addTracksToPlaylist(list.id, ids) : await this.model.createWithTracks(name, ids)
     this.working = false
     if (!ok) {
       this.localError = true
@@ -604,11 +607,17 @@ export struct QueueSheet {
     ListItem() {
       Row({ space: 8 }) {
         if (this.selecting) {
-          Checkbox({ name: 'queue-' + row.id, group: 'queueSelection' })
-            .select(this.isSelected(row.id))
-            .selectedColor(accent(this.activePalette))
-            .enabled(!this.working)
-            .hitTestBehavior(HitTestMode.None)
+          Stack() {
+            Checkbox({ name: 'queue-' + row.id, group: 'queueSelection' })
+              .select(this.isSelected(row.id))
+              .selectedColor(accent(this.activePalette))
+              .enabled(!this.working)
+              .hitTestBehavior(HitTestMode.None)
+          }.width(40).height(40).onTouch((event: TouchEvent) => {
+            if (event.type === TouchType.Down) {
+              this.brush.arm(event, this.player.rows.findIndex(item => item.id === row.id), this.isSelected(row.id))
+            }
+          })
         }
         if (row.id === this.player.entry) {
           AppIcon({ glyph: $r('sys.symbol.play_fill'), iconSize: 16, tint: accent(this.activePalette) })
@@ -653,6 +662,8 @@ export struct QueueSheet {
 
   @Builder
   playlistPicker() {
+    CreatePlaylistRow({ glass: this.glass(), busy: this.model.busy || this.working,
+      onCreate: (name: string) => { this.addToPlaylist(undefined, name) } })
     if (this.model.lists.length === 0) {
       Column({ space: 10 }) {
         AppIcon({ glyph: $r('sys.symbol.music_note_list'), iconSize: 34, tint: $r('app.color.muted') })
@@ -762,7 +773,21 @@ export struct QueueSheet {
           .width('100%').height('100%')
           .scrollBar(BarState.Off)
           .edgeEffect(EdgeEffect.Spring)
-          .onAreaChange((_old: Area, area: Area) => { this.listHeight = Number(area.height) })
+          .onAreaChange((_old: Area, area: Area) => { this.listHeight = Number(area.height); this.brush.resize(area) })
+          .onDisAppear(() => this.brush.stop())
+          .onTouch((event: TouchEvent) => this.brush.release(event))
+          .onGestureJudgeBegin((info: GestureInfo) => this.brush.judge(info))
+          .priorityGesture(PanGesture({ direction: PanDirection.Vertical, distance: 5 }).tag('brush')
+            .onActionStart((event: GestureEvent) => this.brush.begin(event, this.queueScroller,
+            this.player.rows.length, 0, 0, (from: number, to: number, checked: boolean) => {
+              if (!this.selecting || this.working) { this.brush.stop(); return }
+              for (const item of this.player.rows.slice(Math.min(from, to), Math.max(from, to) + 1)) {
+                if (this.isSelected(item.id) !== checked) { this.toggleRow(item) }
+              }
+            }))
+            .onActionUpdate((event: GestureEvent) => this.brush.move(event))
+            .onActionEnd(() => this.brush.stop())
+            .onActionCancel(() => this.brush.stop()))
           .gesture(GestureGroup(GestureMode.Sequence,
             LongPressGesture({ repeat: false, duration: 400 })
               .onAction((event: GestureEvent) => this.beginDrag(event)),

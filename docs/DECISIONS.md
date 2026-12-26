@@ -1,5 +1,9 @@
 # 决策记录
 
+## 0.7.0 星光手账
+
+本地备份为完整数据库快照，确认恢复后使用快照中的曲目、时刻、手账本和标签 ID，按原值一一对应，无合并与重编号。分类表用 kind 区分手账本和标签，共用多对多成员管理。现有数据结构保留区间终点，首版界面仅提供点标记。笔记和歌曲标题不写入应用日志。
+
 ## 当前图标资源
 
 - 应用图标改为 `AppScope/resources/base/media/starlight.png`（1024×1024 RGB PNG，全幅白色直角方形背景，无 Alpha 通道），原 `starlight.svg` 已删除；`app.json5` 与页面共享同名资源 `starlight`，上架素材 `artifacts/appgallery/starlight-icon-1024.png` 与资源文件逐字节相同。下方早期“替换 starlight.svg”记录仅作历史保留。

@@ -1,3 +1,5 @@
+import { JournalRepository } from '../feature_journal/JournalRepository'
+import { JournalViewModel } from '../feature_journal/JournalViewModel'
 import { PlayOriginInfo } from '../playback_service/Origin'
 import { Rows } from '../common/Rows'
 import { Filter } from '../database/Schema'
@@ -31,8 +33,11 @@ export class PlayerViewModel extends Snapshot {
   private service: Playback
   private unsubscribe?: () => void
 
-  constructor(service: Playback, lyrics: LyricsStore) {
+  journal: JournalViewModel
+
+  constructor(service: Playback, lyrics: LyricsStore, repo: JournalRepository) {
     super()
+    this.journal = new JournalViewModel(repo, service)
     this.lyrics = lyrics
     this.service = service
   }
@@ -40,9 +45,11 @@ export class PlayerViewModel extends Snapshot {
   attach(): void {
     this.detach()
     this.unsubscribe = this.service.observe((state: Snapshot) => {
+      this.journal.observe(state)
       const prepared = this.state === 'loading' && (state.state === 'playing' || state.state === 'paused')
       const changed = this.uri !== state.uri
       const updated = this.revision !== state.revision
+      this.outputDevice = state.outputDevice
       this.uri = state.uri
       this.entry = state.entry
       this.trackId = state.trackId

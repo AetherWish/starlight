@@ -1,3 +1,4 @@
+import * as multimedia from '../common/Multimedia'
 import { sessionMode, supportsModeList } from '../playback_service/Policy'
 import { deviceInfo } from '@kit.BasicServicesKit'
 import { common, wantAgent } from '@kit.AbilityKit'
@@ -14,6 +15,62 @@ const COVER_SIDE = 512
 export class SystemPlayback {
   cycleMode: () => void = () => {}
   heartChanged: (id: string) => void = () => {}
+  outputChanged: () => void = () => {}
+  private casting: boolean = false
+  private remoteName: string = ''
+  private localName: string = ''
+  private routeName: string = ''
+
+  outputName(): string {
+    return this.casting ? this.remoteName : this.routeName || this.localName
+  }
+
+  updateRoute(devices: multimedia.audio.AudioDeviceDescriptors): void {
+    this.routeName = devices.map(device => (device.displayName || '').trim()).filter(name => !!name).join(' · ')
+  }
+
+  private readRoute(): void {
+    this.routeName = ''
+    if (canIUse('SystemCapability.Multimedia.Audio.Core') &&
+      canIUse('SystemCapability.Multimedia.Audio.Device')) {
+      try {
+        const routing = multimedia.audio.getAudioManager().getRoutingManager()
+        this.updateRoute(routing.getPreferredOutputDeviceForRendererInfoSync({
+          usage: multimedia.audio.StreamUsage.STREAM_USAGE_MUSIC, rendererFlags: 0
+        }))
+      } catch {
+        // The session may still supply a display name on devices without routing information.
+      }
+    }
+  }
+
+  private readOutput(info: avSession.OutputDeviceInfo): void {
+    const remote = info.devices.filter(device => device.castCategory === avSession.AVCastCategory.CATEGORY_REMOTE)
+    this.casting = remote.length > 0
+    this.remoteName = remote.map(device => (device.deviceName || '').trim()).filter(name => !!name).join(' · ')
+    const local = info.devices.find(device => device.castCategory === avSession.AVCastCategory.CATEGORY_LOCAL)
+    this.localName = (local?.deviceName || '').trim()
+  }
+
+  private watchOutput(session: avSession.AVSession): void {
+    try {
+      session.on('outputDeviceChange', (state, info) => {
+        if (this.session !== session || state === avSession.ConnectionState.STATE_CONNECTING) { return }
+        if (state === avSession.ConnectionState.STATE_DISCONNECTED) {
+          this.casting = false
+          this.remoteName = ''
+          this.readRoute()
+        } else {
+          this.readOutput(info)
+        }
+        this.outputChanged()
+      })
+    } catch {
+      // Output reporting is optional and must not interrupt transport controls.
+    }
+    try { this.readOutput(session.getOutputDeviceSync()) } catch {}
+  }
+
   private asset: string = '0'
   private session?: avSession.AVSession
   private running: boolean = false
@@ -40,6 +97,7 @@ export class SystemPlayback {
     if (this.session) {
       return
     }
+    this.readRoute()
     let s: avSession.AVSession | undefined
     try {
       s = await avSession.createAVSession(this.context, 'Starlight', 'audio')
@@ -69,6 +127,7 @@ export class SystemPlayback {
       }
       this.session = s
       await this.push()
+      this.watchOutput(s)
     } catch (err) {
       this.session = undefined
       if (s) {
@@ -302,6 +361,10 @@ export class SystemPlayback {
     } finally {
       const s = this.session
       this.session = undefined
+      this.casting = false
+      this.remoteName = ''
+      this.localName = ''
+      this.routeName = ''
       this.uri = ''
       this.title = ''
       this.artist = ''

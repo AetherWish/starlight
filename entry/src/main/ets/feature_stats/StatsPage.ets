@@ -1,3 +1,4 @@
+import { sectionMotion } from '../common/SectionMotion'
 import { localDay } from './Periods'
 import { onAccent, accent, accentText, soft } from '../common/Palette'
 import { clockText } from '../adaptive_layout/Layout'
@@ -10,6 +11,7 @@ import { NameStat, RecentTrack } from './LibraryStats'
 export struct StatsPage {
   @StorageProp('activePalette') activePalette: number = 0
   onTravel: (dy: number) => void = () => {}
+  onJournal: () => void = () => {}
   @ObjectLink model: LibraryViewModel
   @Prop compact: boolean = false
   @Prop split: boolean = false
@@ -21,8 +23,7 @@ export struct StatsPage {
 
   private switchStats(library: boolean): void {
     if (library === this.libraryTab) { return }
-    this.getUIContext().animateTo({ duration: this.reduced || this.saving ? 0 : 180, curve: Curve.EaseOut },
-      () => { this.libraryTab = library })
+    this.libraryTab = library
     if (library) { this.model.loadStats() } else { this.model.rank(this.period, this.kind, this.periodOffset) }
   }
 
@@ -32,6 +33,7 @@ export struct StatsPage {
       .id(library ? 'libraryStats' : 'playStats').height(40).layoutWeight(1).fontSize(15)
       .fontColor(this.libraryTab === library ? accentText(this.activePalette) : $r('app.color.muted'))
       .backgroundColor(this.libraryTab === library ? soft(this.activePalette) : Color.Transparent)
+      .animation({ duration: this.reduced || this.saving ? 0 : 180, curve: Curve.EaseOut })
       .onClick(() => this.switchStats(library))
   }
 
@@ -399,68 +401,75 @@ export struct StatsPage {
         }.width('100%').padding(4).borderRadius(24)
           .backgroundColor(this.glass() ? Color.Transparent : $r('app.color.surface'))
           .attributeModifier(new GlassModifier(GlassDepth.Regular, false, undefined, this.glass()))
-        if (this.libraryTab && this.model.statsError && this.model.stats.tracks === 0) {
-          Column({ space: 10 }) {
-            AppIcon({ glyph: $r('sys.symbol.play_fill'), iconSize: 30, tint: accentText(this.activePalette) })
-            Text($r('app.string.library_error')).fontSize(13).fontColor($r('app.color.ink')).textAlign(TextAlign.Center)
-            Button($r('app.string.retry'), { type: ButtonType.Capsule }).id('retryStats').height(36).fontSize(12)
-              .fontColor(onAccent(this.activePalette)).backgroundColor(accent(this.activePalette))
-              .onClick(() => { this.model.loadStats() })
-          }.width('100%').padding(24).backgroundColor($r('app.color.surface')).borderRadius(22)
-        } else if (!this.libraryTab) {
-          this.choices(this.periods, true)
-          this.choices(this.kinds, false)
-          Row() {
-            Button('‹').id('earlierPeriod').width(40).height(36).padding(0).fontSize(24)
-              .backgroundColor(soft(this.activePalette)).fontColor(accentText(this.activePalette))
-              .onClick(() => {
-                const next = this.periodOffset - 1
-                this.getUIContext().animateTo({ duration: this.reduced || this.saving ? 0 : 180, curve: Curve.EaseOut }, () => {
-                  this.periodOffset = next
-                })
-                this.model.rank(this.period, this.kind, next)
-              })
-            Text(this.periodLabel()).layoutWeight(1).textAlign(TextAlign.Center)
-              .fontColor($r('app.color.ink')).fontSize(14)
-              .onClick(() => {
-                this.getUIContext().animateTo({ duration: this.reduced || this.saving ? 0 : 180, curve: Curve.EaseOut }, () => {
-                  this.periodOffset = 0
-                })
-                this.model.rank(this.period, this.kind)
-              })
-            Button('›').id('laterPeriod').width(40).height(36).padding(0).fontSize(24)
-              .backgroundColor(soft(this.activePalette)).fontColor(accentText(this.activePalette))
-              .enabled(this.periodOffset < 0).opacity(this.periodOffset < 0 ? 1 : 0.35)
-              .onClick(() => {
-                const next = Math.min(0, this.periodOffset + 1)
-                this.getUIContext().animateTo({ duration: this.reduced || this.saving ? 0 : 180, curve: Curve.EaseOut }, () => {
-                  this.periodOffset = next
-                })
-                this.model.rank(this.period, this.kind, next)
-              })
-          }.width('100%')
-          this.rankingCard()
-          Text($r('app.string.stats_note')).fontSize(12).fontColor($r('app.color.muted')).lineHeight(18)
-        } else {
-          this.heroCard()
+        ForEach([this.libraryTab], (library: boolean) => {
+          Column({ space: this.compact ? 9 : 14 }) {
+            if (library && this.model.statsError && this.model.stats.tracks === 0) {
+              Column({ space: 10 }) {
+                AppIcon({ glyph: $r('sys.symbol.play_fill'), iconSize: 30, tint: accentText(this.activePalette) })
+                Text($r('app.string.library_error')).fontSize(13).fontColor($r('app.color.ink')).textAlign(TextAlign.Center)
+                Button($r('app.string.retry'), { type: ButtonType.Capsule }).id('retryStats').height(36).fontSize(12)
+                  .fontColor(onAccent(this.activePalette)).backgroundColor(accent(this.activePalette))
+                  .onClick(() => { this.model.loadStats() })
+              }.width('100%').padding(24).backgroundColor($r('app.color.surface')).borderRadius(22)
+            } else if (!library) {
+              this.choices(this.periods, true)
+              this.choices(this.kinds, false)
+              Row() {
+                Button('‹').id('earlierPeriod').width(40).height(36).padding(0).fontSize(24)
+                  .backgroundColor(soft(this.activePalette)).fontColor(accentText(this.activePalette))
+                  .onClick(() => {
+                    const next = this.periodOffset - 1
+                    this.getUIContext().animateTo({ duration: this.reduced || this.saving ? 0 : 180, curve: Curve.EaseOut }, () => {
+                      this.periodOffset = next
+                    })
+                    this.model.rank(this.period, this.kind, next)
+                  })
+                Text(this.periodLabel()).layoutWeight(1).textAlign(TextAlign.Center)
+                  .fontColor($r('app.color.ink')).fontSize(14)
+                  .onClick(() => {
+                    this.getUIContext().animateTo({ duration: this.reduced || this.saving ? 0 : 180, curve: Curve.EaseOut }, () => {
+                      this.periodOffset = 0
+                    })
+                    this.model.rank(this.period, this.kind)
+                  })
+                Button('›').id('laterPeriod').width(40).height(36).padding(0).fontSize(24)
+                  .backgroundColor(soft(this.activePalette)).fontColor(accentText(this.activePalette))
+                  .enabled(this.periodOffset < 0).opacity(this.periodOffset < 0 ? 1 : 0.35)
+                  .onClick(() => {
+                    const next = Math.min(0, this.periodOffset + 1)
+                    this.getUIContext().animateTo({ duration: this.reduced || this.saving ? 0 : 180, curve: Curve.EaseOut }, () => {
+                      this.periodOffset = next
+                    })
+                    this.model.rank(this.period, this.kind, next)
+                  })
+              }.width('100%')
+              this.rankingCard()
+              Text($r('app.string.stats_note')).fontSize(12).fontColor($r('app.color.muted')).lineHeight(18)
+            } else {
+              this.heroCard()
+              Button($r('app.string.journal_name')).id('statsJournal').width('100%')
+                .backgroundColor($r('app.color.surface')).fontColor($r('app.color.ink'))
+                .onClick(() => { this.onJournal() })
 
-          Row({ space: 8 }) {
-            this.statCard($r('sys.symbol.music_note_list'), $r('app.string.stat_tracks'),
-              this.model.stats.tracks.toString(), 'statTracks')
-            this.statCard($r('sys.symbol.heart_fill'), $r('app.string.favorites'),
-              this.model.stats.favorites.toString(), 'statFavorites')
-            this.statCard($r('sys.symbol.list_bullet'), $r('app.string.playlists'),
-              this.model.stats.playlists.toString(), 'statPlaylists')
-          }.width('100%')
+              Row({ space: 8 }) {
+                this.statCard($r('sys.symbol.music_note_list'), $r('app.string.stat_tracks'),
+                  this.model.stats.tracks.toString(), 'statTracks')
+                this.statCard($r('sys.symbol.heart_fill'), $r('app.string.favorites'),
+                  this.model.stats.favorites.toString(), 'statFavorites')
+                this.statCard($r('sys.symbol.list_bullet'), $r('app.string.playlists'),
+                  this.model.stats.playlists.toString(), 'statPlaylists')
+              }.width('100%')
 
-          this.summaryRow()
+              this.summaryRow()
 
-          this.topArtistsCard()
+              this.topArtistsCard()
 
-          this.recentCard()
+              this.recentCard()
 
 
-        }
+            }
+          }.width('100%').transition(sectionMotion(library ? 16 : -16, this.reduced || this.saving))
+        }, (library: boolean) => library.toString())
       }
       .width('100%').constraintSize({ maxWidth: 700 })
       .padding({ left: this.split ? 20 : 16, right: this.split ? 20 : 16, top: this.compact ? 4 : 8,

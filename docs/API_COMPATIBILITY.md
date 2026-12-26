@@ -1,5 +1,17 @@
 # API 兼容清单
 
+## 列表与投播输出
+
+滑选使用 ArkUI 手势、Scroller 和 FrameNode。AVSession.getOutputDeviceSync 与 outputDeviceChange 提供投播目标。音频设备能力可用时读取音乐首选路由，后续以当前播放器 audioOutputDeviceChangeWithInfo 返回的设备显示名更新。不读取蓝牙地址，不增加权限。上述接口均在 API 22 内可用。
+
+## 未发布 · 手账
+
+带操作的提示条由 ArkUI 页面控件构成。沿用已有 AppIcon、GlassModifier 和 applySheetMaterial。系统达到 API 26 且设备支持沉浸材质时应用光感。启用减少动态效果或省电模式时回退为实色。API 22–25 和不支持该材质的设备同样使用实色。播放页手账和手账页编辑均使用 SheetSize.MEDIUM。减少动态效果或省电时，分栏、手账本选择页和保存提示条过渡时长归零。提示条通过已有 GlassModifier 关闭交互形变和跟随触点的光效。无新增权限和依赖。
+
+## 0.7.0 星光手账
+
+使用当前 SDK 中的 AVPlayer.seekDone 与现有 ArkUI 控件、手势和本地 RDB。最低 API 22、目标 API 26。未增加权限、依赖或新的高版本专用能力。API 22–25 文件导入、API 26+ 目录能力判定沿用原实现。进度点使用普通圆角背景。
+
 ## 未发布 · 播放面板
 
 - 使用 API 12 起的 `onTouchIntercept` 区分进度条起手与页面滑动。系统 `setLoopMode` 回调按点击处理，由播放服务在串行命令内计算下一模式，状态推送继续使用 `sessionMode` 映射。

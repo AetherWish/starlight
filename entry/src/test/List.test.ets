@@ -1,3 +1,5 @@
+import { momentOffset } from '../main/ets/playback_service/Policy'
+import { Moment, bucket } from '../main/ets/feature_journal/JournalModels'
 import { BrowseCache, BrowsePage } from '../main/ets/feature_library/BrowseCache'
 import { Filter, LibraryGroup } from '../main/ets/database/Schema'
 import { cropBounds, dragOrder, moveSelected, exportEntry, playlistText, parsePlaylist, creditKey, trackCredit } from '../main/ets/feature_playlist/PlaylistTools'
@@ -12,6 +14,42 @@ import { clampBand, clampGain, effectiveGainDb, parseTuning, serializeTuning, pr
 import { parseTimerMinutes } from '../main/ets/playback_service/Policy'
 
 export default function testsuite(): void {
+  describe('Journal', () => {
+    it('independentJournalAnnotations', 0, () => {
+      const m = new Moment(1, 42, 100)
+      expect(m.color).assertEqual(-1)
+      expect(m.mood).assertEqual(0)
+      m.mood = 2
+      m.color = 0
+      m.color = -1
+      expect(m.mood).assertEqual(2)
+      expect(m.valid()).assertTrue()
+    })
+    it('freezesPosition', 0, () => {
+      let position = 42
+      const m = new Moment(1, position, 100)
+      position = 90
+      expect(m.start).assertEqual(42)
+      expect(m.valid()).assertTrue()
+    })
+    it('bounds', 0, () => {
+      const m = new Moment(1, 5, 10)
+      m.end = 5
+      expect(m.valid()).assertFalse()
+      m.end = 10
+      expect(m.valid()).assertTrue()
+      expect(new Moment(1, 10, 10).valid()).assertFalse()
+    })
+    it('leadInAndTail', 0, () => {
+      expect(momentOffset(4000, 5, 9000)).assertEqual(0)
+      expect(momentOffset(4000, 3, 9000)).assertEqual(1000)
+      expect(momentOffset(10000, 0, 9000)).assertEqual(8999)
+    })
+    it('clusters', 0, () => {
+      expect(bucket(1, 10000, 64)).assertEqual(bucket(10, 10000, 64))
+      expect(bucket(10000, 10000, 64)).assertEqual(63)
+    })
+  })
   importTests()
   phaseTwo()
   describe('BrowseCache', () => {

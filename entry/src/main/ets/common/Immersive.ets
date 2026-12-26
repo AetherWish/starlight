@@ -28,7 +28,7 @@ export function glassEnabled(reduced: boolean, saving: boolean): boolean {
 
 // Only call on API 26+ devices that report immersive material support.
 function glassMaterial(depth: GlassDepth = GlassDepth.Regular, interactive: boolean = false,
-  tintColor?: ResourceColor): uiMaterial.ImmersiveMaterial {
+  tintColor?: ResourceColor, followTouchLight: boolean = true): uiMaterial.ImmersiveMaterial {
   if (deviceInfo.apiAvailable('26.0.0')) {
     const style = depth === GlassDepth.Thin ? uiMaterial.ImmersiveStyle.THIN :
       (depth === GlassDepth.Thick ? uiMaterial.ImmersiveStyle.THICK : uiMaterial.ImmersiveStyle.REGULAR)
@@ -40,7 +40,9 @@ function glassMaterial(depth: GlassDepth = GlassDepth.Regular, interactive: bool
     if (tintColor !== undefined) {
       options.materialColor = tintColor
     }
-    if (interactive) {
+    if (!followTouchLight) {
+      options.lightEffect = null
+    } else if (interactive) {
       options.lightEffect = { color: Color.White }
     }
     return new uiMaterial.ImmersiveMaterial(options)
@@ -54,18 +56,21 @@ export class GlassModifier implements AttributeModifier<CommonAttribute> {
   private interactive: boolean
   private color?: ResourceColor
   private enabled: boolean
+  private followTouchLight: boolean
 
-  constructor(depth: GlassDepth, interactive: boolean, color?: ResourceColor, enabled: boolean = true) {
+  constructor(depth: GlassDepth, interactive: boolean, color?: ResourceColor, enabled: boolean = true,
+    followTouchLight: boolean = true) {
     this.depth = depth
     this.interactive = interactive
     this.color = color
     this.enabled = enabled
+    this.followTouchLight = followTouchLight
   }
 
   applyNormalAttribute(component: CommonAttribute): void {
     if (this.enabled) {
       if (deviceInfo.apiAvailable('26.0.0')) {
-        component.systemMaterial(glassMaterial(this.depth, this.interactive, this.color))
+        component.systemMaterial(glassMaterial(this.depth, this.interactive, this.color, this.followTouchLight))
       }
     }
   }

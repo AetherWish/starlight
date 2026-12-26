@@ -359,6 +359,16 @@ export class LibraryViewModel {
     }
   }
 
+  async createWithTracks(name: string, tracks: number[]): Promise<boolean> {
+    if (!name.trim() || !tracks.length || this.stopped || this.busy) { return false }
+    let created = false
+    await this.refresh(async () => {
+      await this.collections.write(name.trim(), 0, tracks)
+      created = true
+    }, this.page)
+    return created
+  }
+
   async addTracksToPlaylist(list: number, tracks: number[]): Promise<boolean> {
     if (list <= 0 || tracks.length === 0) {
       return false
@@ -430,7 +440,7 @@ export class LibraryViewModel {
 
   write(name: string, id: number, description: string = '', cover?: Uint8Array): void {
     if (name.trim()) {
-      this.refresh(() => this.collections.write(name.trim(), id, 0, description.trim(), cover))
+      this.refresh(() => this.collections.write(name.trim(), id, [], description.trim(), cover))
     }
   }
 

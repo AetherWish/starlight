@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs'
 import assert from 'node:assert/strict'
 
 const source = readFileSync(new URL('../entry/src/main/ets/database/Schema.ets', import.meta.url), 'utf8')
-const { V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, RESOLVE_ALBUM, GROUP_COUNT_SORT, UPSERT_TRACK, UPDATE_TAGS, SCAN_ROOTS, Filter, supportsTitleIndex, resultCount, selection, titleIndex, ITEM, RECORD_PLAY, CHECKPOINT } = await import('data:text/javascript,' +
+const { V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, MOMENT_ENTRY, RESOLVE_ALBUM, GROUP_COUNT_SORT, UPSERT_TRACK, UPDATE_TAGS, SCAN_ROOTS, Filter, supportsTitleIndex, resultCount, selection, titleIndex, ITEM, RECORD_PLAY, CHECKPOINT } = await import('data:text/javascript,' +
   encodeURIComponent(stripTypeScriptTypes(source)))
 for (const sort of [0, 1, 2, 3, 4, 5]) {
   for (const reverse of [false, true]) {
@@ -37,7 +37,7 @@ for (const sort of [0, 1, 2, 3, 4, 5]) {
 // Exercise the same insert and conflict paths as a non-edited file import.
 {
   const db = new DatabaseSync(':memory:')
-  for (const sql of [...V1, ...V2, ...V3, ...V4, ...V5, ...V6, ...V7, ...V8, ...V9, ...V10, ...V11, ...V12, ...V13, ...V14, ...V15]) db.exec(sql)
+  for (const sql of [...V1, ...V2, ...V3, ...V4, ...V5, ...V6, ...V7, ...V8, ...V9, ...V10, ...V11, ...V12, ...V13, ...V14, ...V15, ...V16, ...V17, ...V18, ...V19]) db.exec(sql)
   db.exec("INSERT INTO sources VALUES(1,'single',0),(2,'directory',1); INSERT INTO albums VALUES(1,'Album','Owner')")
   assert.ok(db.prepare('PRAGMA table_info(play_history)').all().some(c => c.name === 'playlist_id'))
   const write = db.prepare(UPSERT_TRACK)
@@ -90,7 +90,7 @@ for (const count of [100, 1000, 5000, 10000, 30000]) {
   for (const sql of V9) db.exec(sql)
   assert.equal(db.prepare('SELECT mtime FROM tracks WHERE id=1').get().mtime, null)
   assert.ok(db.prepare('SELECT COUNT(*) AS n FROM tracks WHERE mtime IS NOT NULL').get().n === 0)
-  for (const sql of [...V10, ...V11, ...V12, ...V13, ...V14, ...V15]) db.exec(sql)
+  for (const sql of [...V10, ...V11, ...V12, ...V13, ...V14, ...V15, ...V16, ...V17, ...V18, ...V19]) db.exec(sql)
   db.exec("INSERT INTO playlists(id,name) VALUES(2,'Second')")
   assert.equal(db.prepare('SELECT cover FROM playlists WHERE id=1').get().cover, null)
   db.prepare('UPDATE playlists SET cover=?,cover_revision=cover_revision+1 WHERE id=1').run(new Uint8Array([1,2,3]))
@@ -439,4 +439,52 @@ for (const count of [100, 1000, 5000, 10000, 30000]) {
   }
   db.close()
   console.log('PASS', count)
+}
+
+{
+  const db = new DatabaseSync(':memory:')
+  for (const sql of [V1,V2,V3,V4,V5,V6,V7,V8,V9,V10,V11,V12,V13,V14,V15,V16,V17,V18].flat()) db.exec(sql)
+  db.exec("INSERT INTO sources VALUES(1,'test',1); INSERT INTO tracks(id,source_id,uri,title,artist,duration_ms) VALUES(1,1,'test','Test','',30000)")
+  db.exec("INSERT INTO moments VALUES(1,1,42,NULL,'','old',0,1,1)")
+  for (const sql of V19) db.exec(sql)
+  assert.deepEqual({...db.prepare('SELECT color,has_color,mood FROM moments').get()}, {color:0,has_color:1,mood:0})
+  assert.throws(() => db.exec('UPDATE moments SET mood=9'))
+  db.close()
+}
+
+for(let version=0; version<=19; version++) {
+  const db=new DatabaseSync(':memory:')
+  const steps=[V1,V2,V3,V4,V5,V6,V7,V8,V9,V10,V11,V12,V13,V14,V15,V16,V17,V18,V19]
+  for(const part of [steps.slice(0,version),steps.slice(version)]) for(const sql of part.flat()) db.exec(sql)
+  assert.equal(db.prepare('SELECT count(*) n FROM moments').get().n,0)
+  db.close()
+}
+
+{
+  const db = new DatabaseSync(':memory:')
+  for(const sql of [V1,V2,V3,V4,V5,V6,V7,V8,V9,V10,V11,V12,V13,V14,V15,V16,V17,V18,V19].flat()) db.exec(sql)
+  db.exec("INSERT INTO sources VALUES(1,'test',1); INSERT INTO tracks(id,source_id,uri,title,artist,duration_ms) VALUES(9,1,'test','Test','',20000)")
+  db.exec("WITH RECURSIVE n(i) AS (VALUES(1) UNION ALL SELECT i+1 FROM n WHERE i<10000) INSERT INTO moments(id,track_id,start_ms,end_ms,title,note,color,created,modified) SELECT i,9,i,NULL,'','note '||i,0,1,1 FROM n")
+  const start=performance.now()
+  const sql='SELECT id FROM moments WHERE track_id=? AND instr(lower(note),lower(?)) ORDER BY start_ms,id LIMIT 51 OFFSET ?'
+  assert.equal(db.prepare(sql).all(9,'NOTE',9950).length,50)
+  assert.equal(db.prepare(sql).all(9,"' OR 1=1",0).length,0)
+  assert.match(db.prepare('EXPLAIN QUERY PLAN '+sql).all(9,'',0)[0].detail,/moment_time/)
+  console.log('PASS journal 10000 search, page, plan (ms)',performance.now()-start)
+  db.exec("INSERT INTO journal_groups VALUES(7,0,'Book',1),(8,1,'Tag',2); INSERT OR IGNORE INTO moment_groups VALUES(7,1),(7,1),(8,1)")
+  assert.equal(db.prepare('SELECT count(*) n FROM moment_groups').get().n,2)
+  db.exec('INSERT INTO moment_links VALUES(1,2)')
+  assert.throws(()=>db.exec('INSERT INTO moment_links VALUES(2,1)'))
+  assert.throws(()=>db.exec('INSERT INTO moment_links VALUES(1,1)'))
+  assert.throws(()=>db.exec('INSERT INTO moment_links VALUES(1,2)'))
+  db.exec('DELETE FROM moment_links WHERE a=1 AND b=2')
+  db.exec('INSERT INTO playback_queue(id,track_id,position) VALUES(55,9,1),(66,9,3),(77,9,5)')
+  const pick=db.prepare(MOMENT_ENTRY)
+  assert.equal(pick.get(9,66,3).id,66)
+  assert.equal(pick.get(9,88,2).id,66)
+  assert.equal(pick.get(9,88,6).id,55)
+  db.exec('DELETE FROM journal_groups WHERE id=7')
+  assert.equal(db.prepare('SELECT moment_id FROM moment_groups').get().moment_id,1)
+  assert.equal(db.prepare('SELECT count(*) n FROM moments').get().n,10000)
+  db.close()
 }

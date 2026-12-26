@@ -1,3 +1,5 @@
+import { sectionMotion } from '../common/SectionMotion'
+import { SelectionBrush } from '../common/SelectionBrush'
 import { artistNames } from '../music_library/Artists'
 import { onAccent, accent, accentText, soft } from '../common/Palette'
 import { preloadPlayerCover } from '../media_session/CoverLoader'
@@ -17,6 +19,7 @@ const INDEX_KEYS: string[] = ['#', 'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 
 
 @Component
 export struct LibraryPage {
+  private brush: SelectionBrush = new SelectionBrush()
   @StorageProp('activePalette') activePalette: number = 0
   onTravel: (dy: number) => void = () => {}
   @ObjectLink @Watch('syncFilter') model: LibraryViewModel
@@ -203,8 +206,10 @@ export struct LibraryPage {
   private tabSorts: number[] = [0, 0, 0, 0, 0]
   private tabReverse: boolean[] = [false, false, false, false, false]
 
+  private sectionOffset: number = 16
+
   private switchScope(scope: number): void {
-    if (this.model.filter.scope === scope || this.model.filter.group) {
+    if (this.model.busy || this.model.filter.scope === scope || this.model.filter.group) {
       return
     }
     const current = -this.model.filter.scope
@@ -215,13 +220,9 @@ export struct LibraryPage {
     this.memory.songIndex = 0
     this.lastFilter = ''
     this.memory.search = this.query
-    this.getUIContext().animateTo({ duration: this.reduced || this.saving ? 0 : 180, curve: Curve.EaseOut }, () => {
-      this.model.parentIndex = 0
-      this.model.apply(scope, this.query.trim(), this.tabSorts[-scope], this.tabReverse[-scope])
-      if (this.model.count > 0) {
-        this.listScroller.scrollToIndex(0)
-      }
-    })
+    this.sectionOffset = scope < this.model.filter.scope ? 16 : -16
+    this.model.parentIndex = 0
+    this.model.apply(scope, this.query.trim(), this.tabSorts[-scope], this.tabReverse[-scope])
   }
 
   private albumGroup(): LibraryGroup | undefined {
@@ -234,7 +235,7 @@ export struct LibraryPage {
 
   private indexAvailable(): boolean {
     const filter = this.model.filter
-    return supportsTitleIndex(filter) && !this.model.searchOpen &&
+    return !this.model.selecting && supportsTitleIndex(filter) && !this.model.searchOpen &&
       this.model.indexes.length > 0
   }
 
@@ -278,25 +279,6 @@ export struct LibraryPage {
       this.railTimer = -1
       this.railShown = false
     }, 1500)
-  }
-
-  private brushIndex: number = -1
-  private brushChecked: boolean = false
-
-  private brushMove(index: number, event: GestureEvent): void {
-    if (this.brushIndex < 0 || !event.fingerList.length || !this.model.selecting) { return }
-    try {
-      // Anchor to the card bottom because a month label can precede the card.
-      const leading = this.leadingCount()
-      const rect = this.listScroller.getItemRect(index + leading)
-      const y = rect.y + rect.height - (this.compact ? 54 : 66) + event.fingerList[0].localY
-      const hit = this.listScroller.getItemIndex(rect.x + rect.width / 2, y) - leading
-      if (hit < 0 || hit >= this.model.count || hit === this.brushIndex) { return }
-      this.model.paintPicks(this.brushIndex, hit, this.brushChecked)
-      this.brushIndex = hit
-    } catch {
-      this.brushIndex = -1
-    }
   }
 
   private pressSong(song: Track, index: number): void {
@@ -382,6 +364,7 @@ export struct LibraryPage {
       .fontColor(this.model.filter.scope === scope ? accentText(this.activePalette) : $r('app.color.muted'))
       .backgroundColor(this.model.filter.scope === scope ? soft(this.activePalette) : Color.Transparent)
       .padding({ left: 2, right: 2 })
+      .animation({ duration: this.reduced || this.saving ? 0 : 180, curve: Curve.EaseOut })
       .onClick(() => this.switchScope(scope))
   }
 
@@ -621,16 +604,7 @@ export struct LibraryPage {
         Checkbox().id('pick-' + song.id).select(this.model.picks.some(item => item.id === song.id))
           .selectedColor(accent(this.activePalette)).hitTestBehavior(HitTestMode.None)
       }.width(48).height('100%')
-        .priorityGesture(PanGesture({ direction: PanDirection.Vertical, distance: 5 })
-          .onActionStart((event: GestureEvent) => {
-            this.brushChecked = !this.model.picks.some(item => item.id === song.id)
-            this.brushIndex = index
-            this.model.paintPicks(index, index, this.brushChecked)
-            this.brushMove(index, event)
-          })
-          .onActionUpdate((event: GestureEvent) => this.brushMove(index, event))
-          .onActionEnd(() => { this.brushIndex = -1 })
-          .onActionCancel(() => { this.brushIndex = -1 }))
+        .onTouch((event: TouchEvent) => this.brush.arm(event, index, this.model.picks.some(item => item.id === song.id)))
     } else {
       Button({ type: ButtonType.Circle }) {
         AppIcon({
@@ -982,6 +956,17 @@ export struct LibraryPage {
           bottom: this.compact ? 4 : 10
         })
         .id('songs')
+        .onAreaChange((_old: Area, area: Area) => this.brush.resize(area))
+        .onDisAppear(() => this.brush.stop())
+        .onTouch((event: TouchEvent) => this.brush.release(event))
+        .onGestureJudgeBegin((info: GestureInfo) => this.brush.judge(info))
+        .priorityGesture(PanGesture({ direction: PanDirection.Vertical, distance: 5 }).tag('brush')
+          .onActionStart((event: GestureEvent) => this.brush.begin(event, this.listScroller,
+            this.model.rows.totalCount(), this.leadingCount(), this.bottomClearance,
+            (from: number, to: number, checked: boolean) => this.model.paintPicks(from, to, checked)))
+          .onActionUpdate((event: GestureEvent) => this.brush.move(event))
+          .onActionEnd(() => this.brush.stop())
+          .onActionCancel(() => this.brush.stop()))
         .onScrollIndex((start: number, end: number) => {
           this.firstVisible = start - this.leadingCount()
           this.lastVisible = end - this.leadingCount()
@@ -1019,7 +1004,12 @@ export struct LibraryPage {
         Column() { this.results() }.layoutWeight(1)
       } else {
         Refresh({ refreshing: $$this.refreshing }) {
-          this.results()
+          Column() {
+            ForEach([this.model.filter.scope], (scope: number) => {
+              Column() { this.results() }.width('100%').height('100%')
+                .transition(sectionMotion(this.sectionOffset, this.reduced || this.saving))
+            }, (scope: number) => scope.toString())
+          }.width('100%').height('100%')
         }.id('libraryRefresh').width('100%').layoutWeight(1)
           .onRefreshing(() => { this.pull() })
       }

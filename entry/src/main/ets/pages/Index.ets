@@ -1,3 +1,5 @@
+import { MomentList } from '../feature_journal/MomentList'
+import { JournalViewModel } from '../feature_journal/JournalViewModel'
 import { DetailBounds, DetailFlight } from './DetailFlight'
 import { CircleShape, RectShape } from '@kit.ArkUI'
 import { Playlist } from '../feature_playlist/Collections'
@@ -191,6 +193,30 @@ struct Index {
   }
 
   onBackPress(): boolean {
+    if (this.journal.picking || this.journal.managing) {
+      this.journal.leaveBooks()
+      return true
+    }
+    if (this.journal.open && this.journal.batch) {
+      this.journal.endBatch()
+      return true
+    }
+    if (this.journal.open) {
+      this.journal.close()
+      return true
+    }
+    if (!this.showPlayer && this.tab === 2 && this.journal.batch) {
+      this.journal.endBatch()
+      return true
+    }
+    if (!this.showPlayer && this.tab === 2 && this.journal.target) {
+      this.journal.close()
+      return true
+    }
+    if (!this.showPlayer && this.tab === 2 && this.journal.group) {
+      this.journal.section(true)
+      return true
+    }
     if (this.library.manager) {
       this.library.manager = false
       return true
@@ -367,7 +393,7 @@ struct Index {
     this.presentPlayer(false)
     this.library.manager = false
     this.player.panel = ''
-    if (index === 2 && this.library.stats.tracks === 0) {
+    if (index === 3 && this.library.stats.tracks === 0) {
       this.library.loadStats()
     }
   }
@@ -473,7 +499,7 @@ struct Index {
       Column({ space: this.compact() ? 1 : 2 }) {
         AppIcon({ glyph: icon, iconSize: this.compact() ? 19 : 21,
           tint: this.tab === index ? accentText(this.activePalette) : $r('app.color.muted') })
-        Text(label).fontSize(this.compact() ? 10 : 11).fontWeight(this.tab === index ? FontWeight.Bold : FontWeight.Regular)
+        Text(label).fontSize(this.compact() ? 10 : 11).minFontSize(8).maxFontSize(this.compact() ? 10 : 11).fontWeight(this.tab === index ? FontWeight.Bold : FontWeight.Regular)
           .fontColor(this.tab === index ? accentText(this.activePalette) : $r('app.color.muted')).maxLines(1)
       }
     }
@@ -489,8 +515,9 @@ struct Index {
   dockItems() {
     this.dockItem(0, $r('app.string.library'), $r('sys.symbol.music_note_list'), 'navLibrary')
     this.dockItem(1, $r('app.string.playlists'), $r('sys.symbol.list_bullet'), 'navPlaylists')
-    this.dockItem(2, $r('app.string.insights'), $r('sys.symbol.play_fill'), 'navStats')
-    this.dockItem(3, $r('app.string.settings'), $r('sys.symbol.gearshape'), 'navSettings')
+    this.dockItem(2, $r('app.string.journal_tab'), $r('sys.symbol.book_pages'), 'navJournal')
+    this.dockItem(3, $r('app.string.nav_stats'), $r('sys.symbol.play_fill'), 'navStats')
+    this.dockItem(4, $r('app.string.settings'), $r('sys.symbol.gearshape'), 'navSettings')
   }
 
   @Builder
@@ -534,6 +561,23 @@ struct Index {
       onPlay: () => { this.presentPlayer(true) } })
   }
 
+  @State journal: JournalViewModel = this.player.journal
+
+  private journalOptions(): SheetOptions {
+    const options: SheetOptions = {
+      height: SheetSize.MEDIUM,
+      onDisappear: () => {
+        if (this.journal.open || this.journal.target) { this.journal.close() }
+      }
+    }
+    return applySheetMaterial(options, this.reduced, this.saving, $r('app.color.canvas'))
+  }
+
+  @Builder
+  journalSheet() {
+    MomentList({ vm: this.journal, still: this.reduced || this.saving, glass: this.glass() })
+  }
+
   @Builder
   fullPlayer(side: boolean) {
     PlayerPage({ player: this.player, wash: $playerWash, artist: $playerArtist,
@@ -543,7 +587,7 @@ struct Index {
       onArtist: (name: string) => { this.openArtist(name) },
       onAlbum: () => { this.openAlbum() },
       onOrigin: () => { this.openOrigin() },
-      onBack: () => { this.presentPlayer(false) },
+      onBack: () => { if (this.journal.open) { this.journal.close() } else { this.presentPlayer(false) } },
       insetTop: this.insets.top, insetBottom: this.insets.bottom,
       insetLeft: this.insets.left, insetRight: this.insets.right,
       onManage: (section: string) => { this.manageCurrent(section) } })
@@ -609,8 +653,20 @@ struct Index {
           }, onCloseDetail: () => { this.closePlaylistDetail() } })
       }.width('100%').height('100%').id('playlistView').transition(TransitionEffect.OPACITY)
     } else if (this.tab === 2) {
+      Row() {
+        MomentList({ vm: this.journal, listOnly: true, bottomClearance: this.bottomClearance(),
+          still: this.reduced || this.saving, compact: this.compact(), split: this.split(),
+          glass: this.glass(), onTravel: (dy: number) => this.scrollDock(dy) }).layoutWeight(1)
+      }.id('journalWorkspace').width('100%').height('100%')
+        .onAppear(() => { this.journal.home = true; this.journal.refresh(this.journal.page) })
+        .onDisAppear(() => {
+          this.journal.home = false
+          if (!this.journal.local) { this.journal.clearEditor(); this.journal.endBatch() }
+        })
+    } else if (this.tab === 3) {
       Column() {
-        StatsPage({ onTravel: (dy: number) => this.scrollDock(dy), model: this.library, compact: this.compact(), split: this.split(),
+        StatsPage({ onJournal: () => { this.journal.section(false); this.selectTab(2) },
+          onTravel: (dy: number) => this.scrollDock(dy), model: this.library, compact: this.compact(), split: this.split(),
           reduced: this.reduced, saving: this.saving, bottomClearance: this.bottomClearance() })
       }.width('100%').height('100%').id('statsView').transition(TransitionEffect.OPACITY)
     } else {
@@ -635,7 +691,8 @@ struct Index {
     Button({ type: ButtonType.Circle }) {
       AppIcon({ glyph: this.tab === 0 ? $r('sys.symbol.music_note_list') :
         (this.tab === 1 ? $r('sys.symbol.list_bullet') :
-          (this.tab === 2 ? $r('sys.symbol.play_fill') : $r('sys.symbol.gearshape'))),
+          (this.tab === 2 ? $r('sys.symbol.book_pages') :
+          (this.tab === 3 ? $r('sys.symbol.play_fill') : $r('sys.symbol.gearshape')))),
         iconSize: 24, tint: accentText(this.activePalette) })
     }.width(this.compact() ? 48 : 52).height(this.compact() ? 48 : 52).padding(0)
       .backgroundColor(this.glass() ? Color.Transparent : $r('app.color.surface'))
@@ -675,7 +732,7 @@ struct Index {
         }.width('100%').height('100%').id('contentArea')
           .bindSheet(this.player.panel === 'queue', this.queueSheet(), this.queueSheetOptions())
 
-        if (!this.showPlayer && !this.dual()) {
+        if (!this.showPlayer && !this.dual() && !this.journal.open) {
           Column() {
             Row({ space: 8 }) {
               if (!this.detailDock() && this.folded && !this.rightHand) {
@@ -711,6 +768,7 @@ struct Index {
       }
     }
     .width('100%').height('100%')
+    .bindSheet(this.journal.open || (this.tab === 2 && !this.showPlayer && !!this.journal.target), this.journalSheet(), this.journalOptions())
   }
 
   private clearFlight(): void {

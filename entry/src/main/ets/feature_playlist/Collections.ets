@@ -78,7 +78,7 @@ export class Collections {
     })
   }
 
-  write(name: string, id: number, track: number, description: string = '', cover?: Uint8Array): Promise<void> {
+  write(name: string, id: number, tracks: number[], description: string = '', cover?: Uint8Array): Promise<void> {
     return this.store.run<void>(db => transaction<void>(db, async () => {
       let target = id
       if (id > 0) {
@@ -88,8 +88,14 @@ export class Collections {
           name: name, created_at: Date.now(), description: description
         })
         target = created
-        if (track > 0) {
-          await db.executeSql('INSERT INTO playlist_tracks(playlist_id,track_id,position) VALUES(?,?,1)', [created, track])
+        // A queue may contain the same track more than once. Keep its first selected position.
+        const unique = Array.from(new Set<number>(tracks))
+        for (let start = 0; start < unique.length; start += 200) {
+          const batch = unique.slice(start, start + 200)
+          const args: number[] = []
+          batch.forEach((track: number, i: number) => { args.push(created, track, start + i + 1) })
+          await db.executeSql('INSERT INTO playlist_tracks(playlist_id,track_id,position) VALUES ' +
+            batch.map(() => '(?,?,?)').join(','), args)
         }
       }
       if (cover !== undefined) {

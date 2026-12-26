@@ -1,5 +1,5 @@
 # Start the viewport probe at 374 x 827 on a local emulator before running.
-param([string]$Target='127.0.0.1:5555', [string]$Hdc='hdc', [switch]$Maintenance,[switch]$SongActions,[switch]$Inspect, [ValidatePattern('^[a-z0-9]*$')][string]$Suffix='')
+param([string]$Target='127.0.0.1:5555', [string]$Hdc='hdc', [switch]$Maintenance,[switch]$JournalBackup,[switch]$SongActions,[switch]$Inspect, [ValidatePattern('^[a-z0-9]*$')][string]$Suffix='')
 $ErrorActionPreference = 'Stop'
 if ($Target -notmatch '^127\.0\.0\.1:\d+$') { throw 'Local emulator required' }
 $bundle = 'com.aetherwish.starlight.viewportprobe' + $Suffix
@@ -131,12 +131,36 @@ if ($Maintenance) {
     if (!($script:nodes.text -like '*PhaseFour*')) { throw 'Edited tags lost' }
     Write-Output $result
   }
+  if ($JournalBackup) {
+    Press-Probe song-1
+    if ((Get-ProbeNode title).text -ne 'Sample 01') { throw 'Unexpected fixture' }
+    Press-Probe markMoment
+    Press-Probe more
+    Press-Probe moreJournal
+    $null = Get-ProbeNode moment-1
+    Press-Probe journalClose
+    Press-Probe playerBack
+  }
   Press-Probe like-1
   Open-Maintenance
   Press-Probe backupLibrary
   if ((Get-ProbeNode backupStatus).text -notlike '备份文件已生成*') { throw 'Backup failed' }
   Press-Probe navLibrary
   Press-Probe like-1
+  if ($JournalBackup) {
+    Press-Probe navJournal
+    Press-Probe momentMenu-1
+    $delete = @($nodes | Where-Object { $_.text -eq '删除时刻' -and $_.type -eq 'Text' })
+    if ($delete.Count -ne 1) { throw 'Ambiguous test moment action' }
+    $delete[0].id = 'deleteTestMoment'
+    Press-Probe deleteTestMoment
+    if (!($nodes.text -like '删除选中的 1 个时刻*')) { throw 'Wrong deletion count' }
+    $confirmDelete = @($nodes | Where-Object { $_.text -eq '删除时刻' -and $_.type -eq 'Text' })
+    if ($confirmDelete.Count -ne 1) { throw 'Ambiguous test moment confirmation' }
+    $confirmDelete[0].id = 'confirmTestMoment'
+    Press-Probe confirmTestMoment
+    if ('moment-1' -in $nodes.id) { throw 'Moment not removed' }
+  }
   Press-Probe navPlaylists
   Press-Probe scope--1
   if ('song-1' -in $script:nodes.id) { throw 'Favorite was not removed' }
@@ -162,6 +186,13 @@ if ($Maintenance) {
   Press-Probe scope--1
   $null = Get-ProbeNode song-1
   if (!($script:nodes.text -like '*PhaseFour*')) { throw 'Restored metadata mismatch' }
+  if ($JournalBackup) {
+    Press-Probe song-1
+    Press-Probe more
+    Press-Probe moreJournal
+    $null = Get-ProbeNode moment-1
+    Write-Output 'PASS restored journal moment'
+  }
   Write-Output 'PASS metadata, incremental scan, backup and favorite recovery'
   return
 }
