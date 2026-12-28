@@ -4,6 +4,12 @@
 
 应用版本由 AppScope/app.json5 管理。entry/oh-package.json5 中的 1.0.0 仅用于内部模块，满足当前 Hvigor 对主版本非零的要求。
 
+## 许可证 / License
+
+本仓库的原创代码采用 [MIT + NO CLAUDE License (MITNC-1.0)](LICENSE)。第三方依赖和资源遵循各自的许可证。
+
+Original code in this repository is licensed under [MITNC-1.0](LICENSE). Third-party dependencies and assets retain their respective licenses.
+
 ## 列表操作
 
 - 曲库歌曲、歌单、歌单成员、播放队列、时刻和手账本进入多选后，从勾选框上下滑动可连续选择。从已选项起滑可连续取消。手指停在列表上下边缘时自动滚动，松手停止。滑选限当前页，翻页后保留选择。
